@@ -47,8 +47,8 @@
    [latest release](https://github.com/beingjustice/Hisabro/releases/latest).
 2. Open the file and allow the installation when Android asks.
 
-After that, the app itself offers new versions. Google sign-in is open only to
-test users for now. Everything else works without it.
+After that, the app itself offers new versions. Signing in with Google is
+optional and only for backup.
 
 ## Privacy
 

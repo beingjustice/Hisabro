@@ -3,8 +3,10 @@
 The app needs its own Google Cloud project. No password or secret goes into the
 app or to Claude; only the public "Web client ID" does.
 
-**Done on 23 Dec 2026** in the project `hisabro-518613` (steps 1-8, still in
-"Testing", one test user). A second, empty project named Hisabro (ID starting
+**Done on 23 Dec 2026** in the project `hisabro-518613` and published ("In
+production") on 24 Dec 2026, so any Google account can sign in. Google asks for
+no verification because `drive.appdata` is not sensitive. The app's name and
+logo on the sign-in page still need "Verify branding" (Branding page). A second, empty project named Hisabro (ID starting
 `fine-ring-518613`) was made by mistake and is not used.
 
 1. Open https://console.cloud.google.com, sign in, create a project "Hisabro".
@@ -22,7 +24,5 @@ app or to Claude; only the public "Web client ID" does.
    The client secret is not needed; do not share it.
 8. Put the Client ID in `lib/features/backup/data/google_config.dart`.
 
-While the project is in "Testing", at most 100 test users can sign in and the
-permission ends after 7 days, so the app asks to sign in again. Before release:
-"Publish app", and add an Android client for the release key and one for the
-Play Store's signing key.
+The release key has its own Android client, "Hisabro Android release". A Play
+Store version needs one more, with the SHA-1 of Play's signing key.
