@@ -69,6 +69,27 @@ abstract final class AppTheme {
   static const fontFallback = ['Kalpurush'];
 
   static ThemeData get light => _build(_light);
+
+  /// [base] with blue in place of green, for the Personal space.
+  static ThemeData personal(ThemeData base) => _build(
+    base.brightness == Brightness.light
+        ? _light.copyWith(
+            primary: const Color(0xFF1F5FA8),
+            primaryContainer: const Color(0xFF143257),
+            secondary: const Color(0xFF1F5FA8),
+            secondaryContainer: const Color(0xFFE1ECF9),
+            onSecondaryContainer: const Color(0xFF17487F),
+          )
+        : _dark.copyWith(
+            primary: const Color(0xFF82B4EE),
+            onPrimary: const Color(0xFF0A2340),
+            primaryContainer: const Color(0xFF17304F),
+            secondary: const Color(0xFF82B4EE),
+            onSecondary: const Color(0xFF0A2340),
+            secondaryContainer: const Color(0xFF1C2D42),
+            onSecondaryContainer: const Color(0xFFA3CAF5),
+          ),
+  );
   static ThemeData get dark => _build(_dark);
 
   /// Letter spacing would pull joined Bangla letters apart, and Bangla looks

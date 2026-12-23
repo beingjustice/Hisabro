@@ -37,7 +37,7 @@ class TrendChart extends StatelessWidget {
     }
     Widget bar(int minor, Color color) => Container(
       width: 12,
-      height: minor == 0 ? 0 : (_height * minor / largest).clamp(2, _height),
+      height: minor <= 0 ? 0 : (_height * minor / largest).clamp(2, _height),
       decoration: BoxDecoration(
         color: color,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),

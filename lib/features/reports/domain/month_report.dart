@@ -23,7 +23,8 @@ class MonthReport {
       .where((e) => e.type == type)
       .fold(0, (sum, e) => sum + e.amountMinor);
 
-  late final int incomeMinor = _sum(TransactionType.income);
+  late final int incomeMinor =
+      _sum(TransactionType.income) - _sum(TransactionType.returned);
   late final int expenseMinor = _sum(TransactionType.expense);
   int get netMinor => incomeMinor - expenseMinor;
 
@@ -54,11 +55,14 @@ String describeEntry(TransactionEntry e) => switch (e.type) {
   TransactionType.transfer => 'Transfer to {account}'.trArgs({
     'account': e.toAccountName!.trName,
   }),
+  TransactionType.returned => e.type.label,
   _ => e.person ?? (e.categoryName ?? 'Other').trName,
 };
 
 /// Negative when money left the user's accounts.
 int signedMinor(TransactionEntry e) => switch (e.type) {
-  TransactionType.expense || TransactionType.moneyOut => -e.amountMinor,
+  TransactionType.expense ||
+  TransactionType.moneyOut ||
+  TransactionType.returned => -e.amountMinor,
   _ => e.amountMinor,
 };

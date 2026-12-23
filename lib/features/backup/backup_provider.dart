@@ -29,6 +29,20 @@ class BackupState {
   /// When this phone and the cloud were last equal.
   final DateTime? lastAt;
   final BackupProblem? problem;
+
+  /// Whether the user waits for their data, right after signing in. Every
+  /// later backup is silent.
+  bool get isFirst => isBusy && lastAt == null;
+
+  /// The problem to show. One that goes away by itself, such as no internet,
+  /// only counts once it has lasted a day.
+  BackupProblem? get notice => switch (problem) {
+    BackupProblem.offline || BackupProblem.unknown
+        when lastAt != null &&
+            DateTime.now().difference(lastAt!) < const Duration(days: 1) =>
+      null,
+    _ => problem,
+  };
 }
 
 String describeProblem(BackupProblem problem) => switch (problem) {
@@ -59,6 +73,9 @@ class BackupNotifier extends Notifier<BackupState> {
   Timer? _timer;
   CloudStore? _store;
   Future<void>? _running;
+
+  /// While data is being removed, nothing may be sent or fetched.
+  bool _isPaused = false;
 
   @override
   BackupState build() {
@@ -136,9 +153,16 @@ class BackupNotifier extends Notifier<BackupState> {
     final email = state.email;
     final service = ref.read(backupServiceProvider);
     final account = ref.read(cloudAccountProvider);
-    if (email == null || service == null || account == null) return;
+    if (email == null || service == null || account == null || _isPaused) {
+      return;
+    }
     _timer?.cancel();
-    state = BackupState(email: email, isBusy: true, lastAt: state.lastAt);
+    state = BackupState(
+      email: email,
+      isBusy: true,
+      lastAt: state.lastAt,
+      problem: state.problem,
+    );
     try {
       final tookSettings = await service.sync(
         _store ??= account.storeFor(email),
@@ -178,7 +202,41 @@ class BackupNotifier extends Notifier<BackupState> {
       await sync();
       if (state.problem case final problem?) throw problem;
     }
+    await _paused(() => _leave(erase: erase));
+  }
+
+  /// Deletes the backups in the user's Drive, then everything on this phone.
+  /// When the first fails, it throws and the phone keeps its data.
+  Future<void> deleteEverything() => _paused(() async {
+    final service = ref.read(backupServiceProvider)!;
+    if (state.email case final email?) {
+      await service.deleteCloud(
+        _store ??= ref.read(cloudAccountProvider)!.storeFor(email),
+      );
+    }
+    await ref.read(alarmsProvider.notifier).delete({
+      for (final a in ref.read(alarmsProvider)) a.id,
+    });
+    await _leave(erase: true);
+    await service.deleteFiles();
+  });
+
+  Future<void> _paused(Future<void> Function() work) async {
+    _isPaused = true;
     _timer?.cancel();
+    try {
+      while (_running != null) {
+        await _running;
+      }
+      await work();
+    } finally {
+      _isPaused = false;
+      // Only does something when still signed in, so after a failure.
+      _soon(const Duration(minutes: 1));
+    }
+  }
+
+  Future<void> _leave({required bool erase}) async {
     final preferences = ref.read(preferencesProvider);
     final service = ref.read(backupServiceProvider)!;
     // First, so that the empty data can never count as a change to back up.

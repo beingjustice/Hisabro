@@ -14,6 +14,7 @@ import '../../transactions/domain/transaction_entry.dart';
 import '../../transactions/presentation/transaction_tile.dart';
 import '../domain/shopping.dart';
 import 'shopping_page.dart';
+import 'space_avatar.dart';
 import '../../../core/l10n/l10n.dart';
 
 class SpacePage extends ConsumerStatefulWidget {
@@ -80,10 +81,18 @@ class _SpacePageState extends ConsumerState<SpacePage> {
         ?.where((s) => s.id == widget.id)
         .firstOrNull;
     final name = space?.name ?? '';
+    final isPersonal = space?.isDefault ?? false;
     final provider = spaceMonthProvider((widget.id, _month));
-    return Scaffold(
+    final page = Scaffold(
       appBar: AppBar(
-        title: Text(name.trName),
+        titleSpacing: 0,
+        title: Row(
+          spacing: Insets.sm,
+          children: [
+            if (space != null) SpaceAvatar(space: space),
+            Expanded(child: Text(name.trName, overflow: TextOverflow.ellipsis)),
+          ],
+        ),
         actions: [
           PopupMenuButton<VoidCallback>(
             onSelected: (action) => action(),
@@ -111,8 +120,12 @@ class _SpacePageState extends ConsumerState<SpacePage> {
                 builder: (lists) => AsyncView(
                   value: ref.watch(transactionsProvider),
                   onRetry: () => ref.invalidate(transactionsProvider),
-                  builder: (entries) =>
-                      _content(lists, entries, space?.balanceMinor ?? 0),
+                  builder: (entries) => _content(
+                    lists,
+                    entries,
+                    space?.balanceMinor ?? 0,
+                    isPersonal,
+                  ),
                 ),
               ),
             ),
@@ -125,7 +138,7 @@ class _SpacePageState extends ConsumerState<SpacePage> {
                     child: OutlinedButton(
                       onPressed: () => context.push(
                         '/space/${widget.id}/add',
-                        extra: (space?.balanceMinor ?? 0) <= 0,
+                        extra: isPersonal && space!.balanceMinor <= 0,
                       ),
                       child: Text('Add entry'.tr),
                     ),
@@ -143,12 +156,16 @@ class _SpacePageState extends ConsumerState<SpacePage> {
         ),
       ),
     );
+    return isPersonal
+        ? Theme(data: AppTheme.personal(Theme.of(context)), child: page)
+        : page;
   }
 
   Widget _content(
     List<ShoppingList> lists,
     List<TransactionEntry> all,
     int balance,
+    bool isPersonal,
   ) {
     final theme = Theme.of(context);
     final report = MonthReport(
@@ -175,10 +192,27 @@ class _SpacePageState extends ConsumerState<SpacePage> {
           label: 'Left in this space'.tr,
           minor: balance,
           valueKey: const Key('space-balance'),
-          footer: balance <= 0
+          footer: balance <= 0 && isPersonal
               ? 'Add income before you spend from this space.'.tr
+              : balance < 0
+              ? 'More was spent than came in.'.tr
               : null,
         ),
+        if (balance > 0 && !isPersonal) ...[
+          const SizedBox(height: Insets.sm),
+          CardGroup(
+            children: [
+              ListTile(
+                leading: const IconBadge(icon: LucideIcons.undo2),
+                title: Text('Return leftover money'.tr),
+                subtitle: Text('Comes off its income'.tr),
+                trailing: const Icon(LucideIcons.chevronRight),
+                onTap: () =>
+                    context.push('/space/${widget.id}/return', extra: balance),
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: Insets.sm),
         Row(
           children: [

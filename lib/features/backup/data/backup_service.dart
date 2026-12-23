@@ -62,6 +62,29 @@ class BackupService {
     await preferences.remove(_settingsKey);
   }
 
+  /// Deletes every file of this app in the user's cloud.
+  Future<void> deleteCloud(CloudStore store) async {
+    // Again when another phone was sending something meanwhile.
+    for (var round = 0; round < 5; round++) {
+      final files = await store.list();
+      if (files.isEmpty) return;
+      // The key goes last, so what is left after a failure stays readable.
+      for (final isKey in [false, true]) {
+        for (final f in files) {
+          if ((f.name == _key) == isKey) await store.delete(f.id);
+        }
+      }
+    }
+    throw BackupProblem.unknown;
+  }
+
+  /// Deletes the receipt photos and own ringtones on this phone.
+  Future<void> deleteFiles() async {
+    for (final folder in [receipts, sounds]) {
+      if (await folder.exists()) await folder.delete(recursive: true);
+    }
+  }
+
   Future<Uint8List> _loadKey(CloudStore store, List<CloudFile> files) async {
     List<CloudFile> keys(List<CloudFile> all) =>
         all.where((f) => f.name == _key).toList()..sort(_byAge);

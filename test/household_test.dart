@@ -8,6 +8,7 @@ import 'package:hisabro/features/bills/data/drift_bill_repository.dart';
 import 'package:hisabro/features/bills/domain/bill.dart';
 import 'package:hisabro/features/debts/domain/debt.dart';
 import 'package:hisabro/features/goals/data/drift_goal_repository.dart';
+import 'package:hisabro/features/reports/domain/month_report.dart';
 import 'package:hisabro/features/shopping/data/drift_shopping_repository.dart';
 import 'package:hisabro/features/shopping/domain/shopping.dart';
 import 'package:hisabro/features/transactions/data/drift_transaction_repository.dart';
@@ -31,15 +32,15 @@ void main() {
   /// Adds income or an expense paid with cash.
   Future<void> enter(TransactionType type, int amount, {String? space}) async {
     final transactions = DriftTransactionRepository(db);
-    final category = (await transactions.watchCategories().first).firstWhere(
-      (c) => c.type == type,
-    );
+    final category = (await transactions.watchCategories().first)
+        .where((c) => c.type == type)
+        .firstOrNull;
     await transactions.save(
       TransactionDraft(
         type: type,
         amountMinor: amount,
         accountId: cash,
-        categoryId: category.id,
+        categoryId: category?.id,
         spaceId: space,
         occurredAt: day,
       ),
@@ -83,7 +84,7 @@ void main() {
       for (final s in await shopping.watchSpaces(day).first) s.balanceMinor,
     ];
 
-    test('each space spends only its own money', () async {
+    test('only Personal is limited to its own money', () async {
       const income = TransactionType.income, expense = TransactionType.expense;
       final accounts = DriftAccountRepository(db);
       await accounts.create(
@@ -94,18 +95,22 @@ void main() {
       // Money that was already in the accounts belongs to Personal.
       expect(await left(), [9000, 0, 0]);
       final short = throwsA(isA<NotEnoughMoney>());
-      await expectLater(enter(expense, 1, space: home), short);
-      await enter(income, 5000, space: home);
+      await expectLater(enter(expense, 9001), short);
       await enter(expense, 5000, space: home);
-      await expectLater(enter(expense, 1, space: home), short);
-      expect(await left(), [9000, 0, 0]);
+      expect(await left(), [9000, -5000, 0]);
+      await enter(income, 5000, space: home);
+      final bazar = await shopping.openDay(office, day);
+      await shopping.saveItem(bazar, item(1000, 700));
+      expect(await left(), [9000, 0, -700]);
+      await shopping.deleteList(bazar);
 
-      await enter(income, 1000, space: office);
-      final list = await shopping.openDay(office, day);
+      await enter(expense, 8000);
+      final personal = (await shopping.watchSpaces(day).first).first.id;
+      final list = await shopping.openDay(personal, day);
       await expectLater(shopping.saveItem(list, item(1000, 1001)), short);
       expect(await shopping.watchItems(list).first, isEmpty);
       await shopping.saveItem(list, item(1000, 600));
-      expect(await left(), [9000, 0, 400]);
+      expect(await left(), [400, 0, 0]);
 
       // Editing counts only the difference.
       final id = (await shopping.watchItems(list).first).single.id!;
@@ -114,12 +119,34 @@ void main() {
         short,
       );
       await shopping.saveItem(list, item(1000, 1000, id: id));
-      expect(await left(), [9000, 0, 0]);
+      expect(await left(), [0, 0, 0]);
 
       final total = [
         for (final a in await accounts.watchAll().first) a.balanceMinor,
       ].reduce((a, b) => a + b);
-      expect(total, 9000);
+      expect(total, 0);
+    });
+
+    test('leftover bazar money is returned out of the income', () async {
+      const returned = TransactionType.returned;
+      await enter(TransactionType.income, 200000, space: home);
+      final list = await shopping.openDay(home, day);
+      await shopping.saveItem(list, item(1000, 150000));
+      expect(await left(), [0, 50000, 0]);
+      await expectLater(
+        enter(returned, 50001, space: home),
+        throwsA(isA<NotEnoughMoney>()),
+      );
+      await enter(returned, 50000, space: home);
+      expect(await left(), [0, 0, 0]);
+      final accounts = await DriftAccountRepository(db).watchAll().first;
+      expect(accounts.single.balanceMinor, 0);
+
+      final transactions = DriftTransactionRepository(db);
+      final month = await transactions.watchMonth(day).first;
+      expect((month.incomeMinor, month.expenseMinor), (150000, 150000));
+      final report = MonthReport(day, await transactions.watchAll().first);
+      expect((report.incomeMinor, report.expenseMinor), (150000, 150000));
     });
 
     test('an overspent space can still reduce its spending', () async {

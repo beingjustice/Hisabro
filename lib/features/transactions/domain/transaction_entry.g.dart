@@ -27,6 +27,7 @@ const _$TransactionTypeEnumMap = {
   TransactionType.transfer: 'transfer',
   TransactionType.moneyIn: 'moneyIn',
   TransactionType.moneyOut: 'moneyOut',
+  TransactionType.returned: 'returned',
 };
 
 _TransactionEntry _$TransactionEntryFromJson(Map<String, dynamic> json) =>

@@ -284,6 +284,13 @@ const bangla = {
   'Add income before you spend from this space.':
       'খরচ করার আগে এই স্পেসে আয় যোগ করুন।',
   '{amount} left': '{amount} বাকি আছে',
+  'More was spent than came in.': 'আয়ের চেয়ে খরচ বেশি হয়েছে।',
+  'Return leftover money': 'বাকি টাকা ফেরত দিন',
+  'Comes off its income': 'এই স্পেসের আয় থেকে বাদ যাবে',
+  'Return money': 'টাকা ফেরত',
+  'Returned': 'ফেরত',
+  'That is {amount} more than this space has.':
+      'এই স্পেসে যা আছে তার চেয়ে {amount} বেশি।',
   'This space is short by {amount}. Add income to it first.':
       'এই স্পেসে {amount} কম আছে। আগে আয় যোগ করুন।',
   'Home, office…': 'বাসা, অফিস…',
@@ -338,11 +345,40 @@ const bangla = {
       'এই ফোনের হিসাব {owner} এর। এগিয়ে গেলে তা {email} এ-ও যোগ হবে।',
   'Continue': 'এগিয়ে যান',
   'Getting your data…': 'আপনার হিসাব আনা হচ্ছে…',
-  'Backing up…': 'ব্যাকআপ হচ্ছে…',
   'Not backed up yet': 'এখনো ব্যাকআপ হয়নি',
   'Backed up {time}': 'ব্যাকআপ হয়েছে: {time}',
   'Google backup': 'গুগল ব্যাকআপ',
-  'Back up now': 'এখনই ব্যাকআপ করুন',
+  'Everything you write is saved to your Google Drive by itself. On a '
+          'new phone, just sign in to get it back.':
+      'আপনি যা লেখেন তা নিজে নিজেই আপনার গুগল ড্রাইভে জমা হয়। নতুন ফোনে শুধু '
+      'লগইন করলেই ফিরে আসবে।',
+  'Delete all my data': 'আমার সব তথ্য মুছুন',
+  'All your data is deleted.': 'আপনার সব তথ্য মুছে গেছে।',
+  'No internet, so the backup in Google Drive could not be '
+          'deleted. Your data is still on this phone.':
+      'ইন্টারনেট নেই, তাই গুগল ড্রাইভের ব্যাকআপ মোছা যায়নি। আপনার হিসাব এই '
+      'ফোনে আছে।',
+  'Could not delete everything. Please try again.':
+      'সবকিছু মোছা যায়নি। আবার চেষ্টা করুন।',
+  'This deletes every entry, list, bill, receipt photo and alarm '
+          'on this phone.':
+      'এই ফোনের সব হিসাব, তালিকা, বিল, রসিদের ছবি ও অ্যালার্ম মুছে যাবে।',
+  'If you have a backup in Google Drive, sign in first to delete '
+          'it too.':
+      'গুগল ড্রাইভে ব্যাকআপ থাকলে তা-ও মুছতে আগে লগইন করুন।',
+  'This deletes every entry, list, bill, receipt photo and alarm '
+          'on this phone, and all backups in the Google Drive of '
+          '{email}. You are signed out too.':
+      'এই ফোনের সব হিসাব, তালিকা, বিল, রসিদের ছবি ও অ্যালার্ম, আর {email} এর '
+      'গুগল ড্রাইভের সব ব্যাকআপ মুছে যাবে। লগআউটও হয়ে যাবে।',
+  'If another phone uses this account, delete there too. '
+          'Otherwise it backs up its data again.':
+      'অন্য ফোনে এই অ্যাকাউন্ট চালু থাকলে সেখানেও মুছুন। না হলে সেই ফোন আবার '
+      'ব্যাকআপ পাঠাবে।',
+  'Delete everything?': 'সবকিছু মুছবেন?',
+  'This cannot be undone.': 'এটি আর ফেরানো যাবে না।',
+  'Delete everything': 'সবকিছু মুছুন',
+  'Deleting…': 'মোছা হচ্ছে…',
   'Sign out': 'লগআউট',
   'Data stays on this phone. Backup stops.':
       'হিসাব এই ফোনে থাকবে। ব্যাকআপ বন্ধ হবে।',

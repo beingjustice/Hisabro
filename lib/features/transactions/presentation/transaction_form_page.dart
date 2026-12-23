@@ -24,6 +24,7 @@ class TransactionFormPage extends ConsumerStatefulWidget {
     this.existing,
     this.spaceId,
     this.startWithIncome = false,
+    this.returnMinor,
   }) : _isTransfer = false;
 
   /// Moves money between accounts, outside every space.
@@ -31,6 +32,7 @@ class TransactionFormPage extends ConsumerStatefulWidget {
     : existing = null,
       spaceId = null,
       startWithIncome = false,
+      returnMinor = null,
       _isTransfer = true;
 
   final TransactionEntry? existing;
@@ -40,6 +42,9 @@ class TransactionFormPage extends ConsumerStatefulWidget {
 
   /// For a space that has no money to spend yet.
   final bool startWithIncome;
+
+  /// What is left in the space, when the entry gives it back.
+  final int? returnMinor;
   final bool _isTransfer;
 
   @override
@@ -50,13 +55,18 @@ class TransactionFormPage extends ConsumerStatefulWidget {
 class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
   late final _existing = widget.existing;
   late final _amount = TextEditingController(
-    text: _existing == null ? '' : Money.toInput(_existing.amountMinor),
+    text: switch (_existing?.amountMinor ?? widget.returnMinor) {
+      final minor? => Money.toInput(minor),
+      null => '',
+    },
   );
   late final _note = TextEditingController(text: _existing?.note);
   late var _type =
       _existing?.type ??
       (widget._isTransfer
           ? TransactionType.transfer
+          : widget.returnMinor != null
+          ? TransactionType.returned
           : widget.startWithIncome
           ? TransactionType.income
           : TransactionType.expense);
@@ -185,6 +195,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     appBar: AppBar(
       title: Text(switch ((_existing, _type)) {
         (null, TransactionType.transfer) => 'Transfer'.tr,
+        (null, TransactionType.returned) => 'Return money'.tr,
         (null, _) => 'Add entry'.tr,
         _ => 'Edit entry'.tr,
       }),
@@ -216,6 +227,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
   Widget _form(List<Account> accounts, List<TxCategory> categories) {
     final theme = Theme.of(context);
     final isTransfer = _type == TransactionType.transfer;
+    final isReturn = _type == TransactionType.returned;
     final space = ref
         .watch(spacesProvider)
         .value
@@ -229,7 +241,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
             child: ListView(
               padding: const EdgeInsets.all(Insets.md),
               children: [
-                if (!isTransfer) ...[
+                if (!isTransfer && !isReturn) ...[
                   SegmentedButton<TransactionType>(
                     showSelectedIcon: false,
                     segments: [
@@ -257,7 +269,8 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
                   decoration: InputDecoration(
                     labelText: 'Amount'.tr,
                     helperText:
-                        _type == TransactionType.expense && space != null
+                        (_type == TransactionType.expense || isReturn) &&
+                            space != null
                         ? '{amount} left'.trArgs({
                             'amount': Money.format(space.balanceMinor),
                           })
@@ -280,7 +293,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
                     value: _toAccountId,
                     onChanged: (id) => setState(() => _toAccountId = id),
                   ),
-                ] else ...[
+                ] else if (!isReturn) ...[
                   gap,
                   Text('Category'.tr, style: theme.textTheme.labelLarge),
                   const SizedBox(height: Insets.sm),

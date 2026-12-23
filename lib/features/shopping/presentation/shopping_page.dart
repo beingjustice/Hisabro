@@ -10,6 +10,7 @@ import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/sheets.dart';
 import '../../../core/widgets/cards.dart';
 import '../domain/shopping.dart';
+import 'space_avatar.dart';
 import '../../../core/l10n/l10n.dart';
 
 class ShoppingPage extends ConsumerWidget {
@@ -57,7 +58,7 @@ class _SpaceTile extends StatelessWidget {
         horizontal: Insets.md,
         vertical: Insets.xs,
       ),
-      leading: IconBadge(text: space.name.trName, active: true),
+      leading: SpaceAvatar(space: space),
       title: Text(space.name.trName),
       subtitle: Text(
         'Spent this month {amount}'.trArgs({

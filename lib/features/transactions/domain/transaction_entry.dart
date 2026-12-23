@@ -12,7 +12,11 @@ enum TransactionType {
 
   /// Money received or paid because of a debt; see the debts feature.
   moneyIn('Received'),
-  moneyOut('Paid');
+  moneyOut('Paid'),
+
+  /// Money given back out of a space's income, such as what is left of the
+  /// money for the bazar. It lowers the income and is not spending.
+  returned('Returned');
 
   const TransactionType(this._label);
   final String _label;
@@ -96,7 +100,7 @@ abstract class TransactionDraft with _$TransactionDraft {
     if (type == TransactionType.transfer) {
       if (toAccountId == null) return 'Choose the account to transfer to';
       if (toAccountId == accountId) return 'Choose two different accounts';
-    } else if (categoryId == null) {
+    } else if (categoryId == null && type != TransactionType.returned) {
       return 'Choose a category';
     }
     return null;

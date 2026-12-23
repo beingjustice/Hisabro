@@ -11,10 +11,8 @@ import '../backup_provider.dart';
 import '../domain/cloud.dart';
 
 String _status(BackupState backup) {
-  if (backup.isBusy) {
-    return backup.lastAt == null ? 'Getting your data…'.tr : 'Backing up…'.tr;
-  }
-  if (backup.problem case final problem?) return describeProblem(problem);
+  if (backup.isFirst) return 'Getting your data…'.tr;
+  if (backup.notice case final problem?) return describeProblem(problem);
   final at = backup.lastAt;
   if (at == null) return 'Not backed up yet'.tr;
   return 'Backed up {time}'.trArgs({
@@ -103,13 +101,13 @@ class _BackupTileState extends ConsumerState<BackupTile> {
   Widget build(BuildContext context) {
     final backup = ref.watch(backupProvider);
     final email = backup.email;
-    final isBusy = _signingIn || backup.isBusy;
+    final isBusy = _signingIn || backup.isFirst;
     final needsSignIn = email == null || backup.problem == BackupProblem.signIn;
     return ListTile(
       leading: Icon(
         email == null
             ? LucideIcons.cloud
-            : backup.problem == null
+            : backup.notice == null
             ? LucideIcons.cloudCheck
             : LucideIcons.cloudAlert,
       ),
@@ -122,7 +120,7 @@ class _BackupTileState extends ConsumerState<BackupTile> {
         email == null
             ? 'Keeps your data in your own Google Drive'.tr
             : _status(backup),
-        style: backup.problem == null
+        style: backup.notice == null
             ? null
             : TextStyle(color: Theme.of(context).colorScheme.error),
       ),
@@ -150,19 +148,25 @@ class _BackupSheet extends ConsumerStatefulWidget {
 
 class _BackupSheetState extends ConsumerState<_BackupSheet> {
   String? _error;
+  bool _isLeaving = false;
 
   Future<void> _signOut({required bool erase}) async {
     final navigator = Navigator.of(context);
+    setState(() {
+      _isLeaving = true;
+      _error = null;
+    });
     try {
       await ref.read(backupProvider.notifier).signOut(erase: erase);
       navigator.pop();
     } on BackupProblem catch (e) {
       if (mounted) {
-        setState(
-          () => _error =
+        setState(() {
+          _isLeaving = false;
+          _error =
               '${'Nothing was removed, because the backup did not finish.'.tr} '
-              '${describeProblem(e)}',
-        );
+              '${describeProblem(e)}';
+        });
       }
     }
   }
@@ -181,38 +185,40 @@ class _BackupSheetState extends ConsumerState<_BackupSheet> {
   Widget build(BuildContext context) {
     final backup = ref.watch(backupProvider);
     final theme = Theme.of(context);
-    final isBusy = backup.isBusy;
     return SheetForm(
       title: 'Google backup'.tr,
       children: [
         Text(
           '${backup.email ?? ''}\n${_error ?? _status(backup)}',
           style: theme.textTheme.bodyMedium?.copyWith(
-            color: _error == null && backup.problem == null
+            color: _error == null && backup.notice == null
                 ? theme.colorScheme.onSurfaceVariant
                 : theme.colorScheme.error,
           ),
         ),
-        FilledButton(
-          onPressed: isBusy
-              ? null
-              : () {
-                  setState(() => _error = null);
-                  ref.read(backupProvider.notifier).sync();
-                },
-          child: Text(isBusy ? 'Backing up…'.tr : 'Back up now'.tr),
+        Text(
+          'Everything you write is saved to your Google Drive by itself. On a '
+                  'new phone, just sign in to get it back.'
+              .tr,
+          style: theme.textTheme.bodyMedium,
         ),
         CardGroup(
           children: [
             ListTile(
-              enabled: !isBusy,
+              enabled: !_isLeaving,
               leading: const Icon(LucideIcons.logOut),
+              trailing: _isLeaving
+                  ? const SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : null,
               title: Text('Sign out'.tr),
               subtitle: Text('Data stays on this phone. Backup stops.'.tr),
               onTap: () => _signOut(erase: false),
             ),
             ListTile(
-              enabled: !isBusy,
+              enabled: !_isLeaving,
               leading: const Icon(LucideIcons.smartphone),
               title: Text('Sign out and remove data'.tr),
               subtitle: Text('Before giving this phone to someone else.'.tr),

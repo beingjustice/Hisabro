@@ -70,6 +70,14 @@ final routerProvider = Provider<GoRouter>((ref) {
               startWithIncome: state.extra == true,
             ),
           ),
+          GoRoute(
+            path: 'return',
+            parentNavigatorKey: rootKey,
+            builder: (_, state) => TransactionFormPage(
+              spaceId: state.pathParameters['id'],
+              returnMinor: state.extra as int? ?? 0,
+            ),
+          ),
         ],
       ),
       GoRoute(

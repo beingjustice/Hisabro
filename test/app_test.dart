@@ -257,29 +257,33 @@ void main() {
       await tester.pump();
       expect(text('item-total'), '৳200');
       await tap(find.text('Save item'));
-      expect(
-        find.text('This space is short by ৳200. Add income to it first.'),
-        findsOneWidget,
-      );
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.text('To buy · 2'), findsOneWidget);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      await addIncome(tester, '500');
-      expect(text('space-balance'), '৳500');
-      await tap(find.text("Today's bazar"));
-      await tap(find.text('Rice'));
-      await tester.enterText(find.byKey(const Key('item-price')), '80');
-      await tap(find.text('Save item'));
       expect(find.text('Bought · 1'), findsOneWidget);
       expect(text('list-total'), '৳200');
 
       expect(find.text('Paid from'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
+      // An added space can spend before it has income.
       expect(text('month-total'), '৳200');
+      expect(text('space-balance'), '−৳200');
+      expect(find.text('Return leftover money'), findsNothing);
+      await tap(find.text('Add entry'));
+      await tap(find.text('Income'));
+      await tester.enterText(find.byKey(const Key('amount')), '600');
+      await tap(find.text('Salary'));
+      await tap(find.text('Save'));
+      expect(text('space-balance'), '৳400');
+
+      // Part of what is left goes back, out of the income.
+      await tap(find.text('Return leftover money'));
+      expect(find.text('৳400 left'), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('amount')), '401');
+      await tap(find.text('Save'));
+      expect(find.text('That is ৳1 more than this space has.'), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('amount')), '100');
+      await tap(find.text('Save'));
       expect(text('space-balance'), '৳300');
+      expect(find.text('Returned'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
       expect(text('balance-Basha'), '৳300');

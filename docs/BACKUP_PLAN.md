@@ -2,7 +2,7 @@
 
 Built: Gmail login in Settings and automatic Drive backup (`lib/features/backup`).
 The Google project is described in `GOOGLE_SETUP.md`. Not built: the backup file
-on the phone, the "Clear data" page, backup password, Delete all my data.
+on the phone, the "Clear data" page, backup password.
 
 How the built part differs from the plan below:
 
@@ -38,7 +38,7 @@ are uploaded once, not in every backup.
 
 - Shortly after a change (batched), and once a day in the background.
 - Drive uploads wait for internet; Wi-Fi only is a setting for photos.
-- Settings > Backup shows the last good backup and a "Back up now" button. A
+- Settings > Backup shows the last good backup. Backups are silent; there is no button for them. A
   warning appears on Home when none has worked for 3 days.
 
 ## Rules that stop data loss

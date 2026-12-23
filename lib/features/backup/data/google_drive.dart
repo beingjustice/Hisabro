@@ -101,6 +101,8 @@ class DriveStore implements CloudStore {
         throw BackupProblem.offline;
       }
       if (response.statusCode < 300) return response;
+      // Another phone deleted it first.
+      if (response.statusCode == 404 && method == 'DELETE') return response;
       if (response.statusCode == 401 && attempt == 0) {
         await forget(access);
         continue;

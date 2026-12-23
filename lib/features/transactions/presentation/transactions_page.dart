@@ -20,7 +20,7 @@ class TransactionsPage extends ConsumerStatefulWidget {
 const _filters = <(String, Set<TransactionType>)>[
   ('All', {...TransactionType.values}),
   ('Expense', {TransactionType.expense}),
-  ('Income', {TransactionType.income}),
+  ('Income', {TransactionType.income, TransactionType.returned}),
   ('Transfer', {TransactionType.transfer}),
   ('Lend & borrow', {TransactionType.moneyIn, TransactionType.moneyOut}),
 ];

@@ -94,10 +94,14 @@ const _english = [
   ),
   (
     'Deleting your data',
-    'On your phone, data stays until you clear the app\'s data or uninstall '
-        'it. In Drive, some older backups are kept for up to about a year, so '
+    '"Delete all my data" in Settings deletes everything on that phone and, '
+        'when you are signed in, all backups in your Drive. Another phone '
+        'that uses the same account keeps its own data and backs it up again, '
+        'so delete there too.\n\n'
+        'Otherwise, data stays on your phone until you clear the app\'s data '
+        'or uninstall it. In Drive, some older backups are kept for up to about a year, so '
         'something you delete can remain there for a while.\n\n'
-        'To delete all backups, first sign out in Hisabro. Then open Google '
+        'Without the app, you can delete the backups too: open Google '
         'Drive on the web and choose Settings, Manage apps, Hisabro, Options, '
         'Delete hidden app data.\n\n'
         'We hold none of your data, so we cannot delete or recover it for you.',
@@ -152,10 +156,13 @@ const _bangla = [
   ),
   (
     'তথ্য মুছে ফেলা',
-    'অ্যাপের ডেটা মুছে ফেলা বা আনইনস্টল করা পর্যন্ত তথ্য ফোনে থাকে। ড্রাইভে '
+    'সেটিংসে "আমার সব তথ্য মুছুন" চাপলে ওই ফোনের সবকিছু মুছে যায়, আর লগইন করা '
+        'থাকলে ড্রাইভের সব ব্যাকআপও। একই অ্যাকাউন্টের অন্য ফোনে হিসাব থেকে যায় '
+        'ও আবার ব্যাকআপ হয়, তাই সেখানেও মুছুন।\n\n'
+        'না মুছলে, অ্যাপের ডেটা মুছে ফেলা বা আনইনস্টল করা পর্যন্ত তথ্য ফোনে থাকে। ড্রাইভে '
         'কিছু পুরোনো ব্যাকআপ প্রায় এক বছর পর্যন্ত থাকে, তাই মুছে ফেলা কিছু '
         'সেখানে কিছুদিন থেকে যেতে পারে।\n\n'
-        'সব ব্যাকআপ মুছতে আগে Hisabro থেকে লগআউট করুন। তারপর ওয়েবে Google '
+        'অ্যাপ ছাড়াও ব্যাকআপ মোছা যায়: ওয়েবে Google '
         'Drive খুলে Settings, Manage apps, Hisabro, Options, Delete hidden app '
         'data চাপুন।\n\n'
         'আপনার তথ্য আমাদের কাছে নেই, তাই আমরা তা মুছে দিতে বা ফিরিয়ে দিতে '

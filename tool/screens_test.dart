@@ -2,6 +2,7 @@
 // ignore_for_file: invalid_use_of_protected_member
 // Renders the main screens with sample data, for checking the design:
 //   flutter test tool/screens_test.dart --dart-define=OUT=<folder>
+// The modes named "site" make the pictures of the website.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -16,8 +17,11 @@ import 'package:hisabro/app/app.dart';
 import 'package:hisabro/app/providers.dart';
 import 'package:hisabro/core/database/app_database.dart';
 import 'package:hisabro/core/l10n/l10n.dart';
+import 'package:hisabro/core/widgets/cards.dart';
 import 'package:hisabro/features/accounts/domain/account.dart';
 import 'package:hisabro/features/alarms/domain/alarm.dart';
+import 'package:hisabro/features/backup/backup_provider.dart';
+import 'package:hisabro/features/backup/data/backup_service.dart';
 import 'package:hisabro/features/bills/domain/bill.dart';
 import 'package:hisabro/features/debts/domain/debt.dart';
 import 'package:hisabro/features/shopping/domain/shopping.dart';
@@ -29,7 +33,15 @@ const _out = String.fromEnvironment('OUT');
 const _keyboard = 300.0;
 
 void main() {
-  for (final mode in ['light', 'dark', 'bn-light', 'bn-dark']) {
+  for (final mode in [
+    'light',
+    'dark',
+    'bn-light',
+    'bn-dark',
+    'site-light',
+    'bn-site-light',
+  ]) {
+    final isSite = mode.contains('site');
     testWidgets(mode, (tester) async {
       await tester.runAsync(_loadFonts);
       tester.view.physicalSize = const Size(1080, 2400);
@@ -74,9 +86,25 @@ void main() {
         overrides: [
           preferencesProvider.overrideWithValue(preferences),
           databaseProvider.overrideWithValue(db),
+          backupServiceProvider.overrideWithValue(
+            BackupService(
+              db: db,
+              preferences: preferences,
+              temporary: Directory.systemTemp,
+              receipts: Directory(''),
+              sounds: Directory(''),
+            ),
+          ),
         ],
       );
-      await _drive(tester, _seed(container));
+      await _drive(
+        tester,
+        _seed(
+          container,
+          names: isSite && mode.startsWith('bn') ? _banglaNames : const {},
+          withBasha: !isSite,
+        ),
+      );
       final boundary = GlobalKey();
       await tester.pumpWidget(
         UncontrolledProviderScope(
@@ -92,11 +120,34 @@ void main() {
           final render =
               boundary.currentContext!.findRenderObject()!
                   as RenderRepaintBoundary;
-          final image = await render.toImage(pixelRatio: 1.5);
+          final image = await render.toImage(pixelRatio: isSite ? 2 : 1.5);
           final data = await image.toByteData(format: ui.ImageByteFormat.png);
           final number = '${++index}'.padLeft(2, '0');
           await File('$_out/$mode-$number-$name.png')
               .writeAsBytes(data!.buffer.asUint8List());
+          if (!isSite) return;
+          // Where the cards are, for the website to lift them off the screen.
+          final cards = [
+            for (final e
+                in find
+                    .byWidgetPredicate(
+                      (w) => w is Card || w is BalanceCard || w is ListTile,
+                    )
+                    .evaluate())
+              if (tester.getRect(find.byElementPredicate((x) => x == e))
+                  case final rect when rect.top < 800)
+                {
+                  'type': '${e.widget.runtimeType}',
+                  'box': [
+                    rect.left.round(),
+                    rect.top.round(),
+                    rect.width.round(),
+                    rect.height.round(),
+                  ],
+                },
+          ];
+          await File('$_out/$mode-$number-$name.json')
+              .writeAsString(jsonEncode(cards));
         });
       }
 
@@ -124,12 +175,65 @@ void main() {
         await tester.pumpAndSettle();
       }
 
+      Future<void> close() async {
+        await tester.pumpWidget(const SizedBox());
+        container.dispose();
+        await tester.pump(const Duration(seconds: 1));
+        await _drive(tester, db.close());
+      }
+
+      if (isSite) {
+        Future<void> enter(TransactionType type, int amount) =>
+            _drive(tester, _enterInBasha(container, type, amount));
+        await enter(TransactionType.income, 200000);
+        await tester.pumpAndSettle();
+        await shot('home');
+        final basha = mode.startsWith('bn') ? 'বাসা' : 'Basha';
+        await tap(_text('Spaces'));
+        await tap(_text(basha));
+        await shot('given');
+        await tap(_text("Today's bazar"));
+        await _drive(tester, _buy(container, inBangla: mode.startsWith('bn')));
+        await tester.pumpAndSettle();
+        await shot('bazar');
+        await back();
+        await shot('left');
+        await enter(TransactionType.returned, 50000);
+        await tester.pumpAndSettle();
+        await shot('returned');
+        await back();
+        await tap(_text('Personal'));
+        await shot('personal');
+        await back();
+        await tap(_text('Home'));
+        await tap(_text('Report'));
+        await shot('report');
+        await back();
+        for (final page in ['Budgets', 'Lending', 'Bills', 'Savings']) {
+          await tap(_text(page));
+          await shot(page.toLowerCase());
+          await back();
+        }
+        await tap(_text('Settings'));
+        await tap(_text('Alarm'));
+        await shot('alarms');
+        await back();
+        return close();
+      }
+
       await shot('home');
       await tap(_text('Settings'));
       await shot('settings');
       if (mode.endsWith('dark')) {
         await tap(find.text('someone@gmail.com'));
         await shot('settings-backup');
+        await back();
+      }
+      await scroll(600);
+      await shot('settings-end');
+      if (mode.endsWith('dark')) {
+        await tap(_text('Delete all my data'));
+        await shot('settings-delete');
         await back();
       }
       await tap(_text('Privacy policy'));
@@ -229,10 +333,7 @@ void main() {
       await shot('space');
       await back();
 
-      await tester.pumpWidget(const SizedBox());
-      container.dispose();
-      await tester.pump(const Duration(seconds: 1));
-      await _drive(tester, db.close());
+      await close();
     });
   }
 }
@@ -280,17 +381,34 @@ Future<void> _loadFonts() async {
   ]);
 }
 
-Future<void> _seed(ProviderContainer container) async {
+const _banglaNames = {
+  'City Bank': 'সিটি ব্যাংক',
+  'bKash': 'বিকাশ',
+  'Rahim': 'রহিম',
+  'Internet': 'ইন্টারনেট',
+  'Rent': 'বাসা ভাড়া',
+  'Eid shopping': 'ঈদের বাজার',
+  'New laptop': 'নতুন ল্যাপটপ',
+  'Basha': 'বাসা',
+  'Office': 'অফিস',
+};
+
+Future<void> _seed(
+  ProviderContainer container, {
+  Map<String, String> names = const {},
+  bool withBasha = true,
+}) async {
+  String own(String name) => names[name] ?? name;
   final accounts = container.read(accountRepositoryProvider);
   final transactions = container.read(transactionRepositoryProvider);
   final shopping = container.read(shoppingRepositoryProvider);
   await accounts.create(
-    name: 'City Bank',
+    name: own('City Bank'),
     type: AccountType.bank,
     openingBalanceMinor: 4250000,
   );
   await accounts.create(
-    name: 'bKash',
+    name: own('bKash'),
     type: AccountType.mobileWallet,
     openingBalanceMinor: 385050,
   );
@@ -320,7 +438,7 @@ Future<void> _seed(ProviderContainer container) async {
   await container
       .read(debtRepositoryProvider)
       .create(
-        person: 'Rahim',
+        person: own('Rahim'),
         direction: DebtDirection.lent,
         amountMinor: 200000,
         accountId: cash.id,
@@ -330,15 +448,40 @@ Future<void> _seed(ProviderContainer container) async {
       .read(billRepositoryProvider)
       .save(
         Bill(
-          name: 'Internet',
+          name: own('Internet'),
           amountMinor: 100000,
           repeat: BillRepeat.monthly,
           dueAt: DateTime(now.year, now.month, now.day + 3),
           remind: true,
         ),
       );
-  await shopping.createSpace('Basha');
-  await shopping.createSpace('Office');
+  await shopping.createSpace(own('Basha'));
+  await shopping.createSpace(own('Office'));
+  if (!withBasha) {
+    await container
+        .read(billRepositoryProvider)
+        .save(
+          Bill(
+            name: own('Rent'),
+            amountMinor: 1200000,
+            repeat: BillRepeat.monthly,
+            dueAt: DateTime(now.year, now.month, now.day + 8),
+            remind: true,
+          ),
+        );
+    final goals = container.read(goalRepositoryProvider);
+    for (final (name, target, saved) in [
+      ('Eid shopping', 1500000, 900000),
+      ('New laptop', 6000000, 1450000),
+    ]) {
+      await goals.create(name: own(name), targetMinor: target);
+      final id = (await goals.watchAll().first)
+          .firstWhere((g) => g.name == own(name))
+          .id;
+      await goals.add(id, saved);
+    }
+    return;
+  }
   final home = (await shopping.watchSpaces(now).first)[1];
   await transactions.save(
     TransactionDraft(
@@ -360,6 +503,59 @@ Future<void> _seed(ProviderContainer container) async {
       list,
       ShoppingItem(
         name: name,
+        quantityMilli: quantity,
+        unit: unit,
+        unitPriceMinor: price,
+      ),
+    );
+  }
+}
+
+Future<String> _basha(ProviderContainer container) async =>
+    (await container
+            .read(shoppingRepositoryProvider)
+            .watchSpaces(DateTime.now())
+            .first)[1]
+        .id;
+
+Future<void> _enterInBasha(
+  ProviderContainer container,
+  TransactionType type,
+  int amount,
+) async {
+  final transactions = container.read(transactionRepositoryProvider);
+  await transactions.save(
+    TransactionDraft(
+      type: type,
+      amountMinor: amount,
+      accountId:
+          (await container.read(accountRepositoryProvider).watchAll().first)
+              .first
+              .id,
+      categoryId: (await transactions.watchCategories().first)
+          .where((c) => c.type == type && c.name == 'Other')
+          .firstOrNull
+          ?.id,
+      spaceId: await _basha(container),
+      occurredAt: DateTime.now(),
+    ),
+  );
+}
+
+/// Bazar for exactly 1,500 taka.
+Future<void> _buy(ProviderContainer container, {required bool inBangla}) async {
+  final shopping = container.read(shoppingRepositoryProvider);
+  final list = await shopping.openDay(await _basha(container), DateTime.now());
+  for (final (name, bangla, quantity, unit, price) in [
+    ('Rice', 'চাল', 10000, ShoppingUnit.kg, 7000),
+    ('Fish', 'মাছ', 1500, ShoppingUnit.kg, 32000),
+    ('Egg', 'ডিম', 1000, ShoppingUnit.dozen, 14500),
+    ('Onion', 'পেঁয়াজ', 2500, ShoppingUnit.kg, 7000),
+  ]) {
+    await shopping.saveItem(
+      list,
+      ShoppingItem(
+        name: inBangla ? bangla : name,
         quantityMilli: quantity,
         unit: unit,
         unitPriceMinor: price,

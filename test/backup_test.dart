@@ -26,6 +26,7 @@ class FakeCloud implements CloudStore {
   bool offline = false;
   final downloads = <String>[];
   Future<void> Function()? beforeUpload;
+  void Function(String name)? onDelete;
 
   Iterable<CloudFile> get backups =>
       files.values.map((f) => f.$1).where((f) => f.name == 'backup');
@@ -66,7 +67,10 @@ class FakeCloud implements CloudStore {
   }
 
   @override
-  Future<void> delete(String id) async => files.remove(id);
+  Future<void> delete(String id) async {
+    final gone = files.remove(id);
+    if (gone != null) onDelete?.call(gone.$1.name);
+  }
 }
 
 class Phone {
@@ -381,6 +385,30 @@ void main() {
       all.last.createdAt.difference(kept.first.createdAt).inDays,
       greaterThan(300),
     );
+  });
+
+  test('deleting everything empties the cloud, with the key last', () async {
+    final one = await phone();
+    final receipts = await Directory(p.join(one.folder.path, 'receipts'))
+        .create();
+    await File(p.join(receipts.path, 'a.jpg')).writeAsString('photo');
+    await one.earn(5000, receipt: 'a.jpg');
+    await one.service.sync(cloud);
+    expect(cloud.files, hasLength(3));
+
+    final order = <String>[];
+    cloud.onDelete = order.add;
+    await one.service.deleteCloud(cloud);
+    expect(cloud.files, isEmpty);
+    expect(order.last, 'key');
+    await one.service.deleteFiles();
+    expect(await receipts.exists(), isFalse);
+
+    await one.db.startOver();
+    await one.service.forget();
+    final fresh = await phone();
+    await fresh.service.sync(cloud);
+    expect(await fresh.total(), 0);
   });
 
   test(

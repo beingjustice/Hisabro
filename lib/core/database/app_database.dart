@@ -142,8 +142,10 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(executor ?? driftDatabase(name: 'hisabro'));
 
+  /// 6 changed no table. It added [TransactionType.returned], which older
+  /// versions of the app cannot read from a backup.
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -197,16 +199,23 @@ class AppDatabase extends _$AppDatabase {
     variables: [Variable(id)],
   ).getSingle()).read<int>('balance');
 
-  /// Runs [write], and undoes it with [NotEnoughMoney] when it spends more than
-  /// the space has. Changes that make a shortage smaller are allowed.
-  Future<T> spendFrom<T>(String spaceId, Future<T> Function() write) =>
-      transaction(() async {
-        final before = await _spaceBalance(spaceId);
-        final result = await write();
-        final after = await _spaceBalance(spaceId);
-        if (after < 0 && after < before) throw NotEnoughMoney(-after);
-        return result;
-      });
+  /// Runs [write], and undoes it with [NotEnoughMoney] when it takes more than
+  /// the space has. Changes that make a shortage smaller are allowed. Spending
+  /// is only limited in the default space; the others may go below zero.
+  Future<T> spendFrom<T>(
+    String spaceId,
+    Future<T> Function() write, {
+    bool isReturn = false,
+  }) => transaction(() async {
+    if (!isReturn && spaceId != await defaultSpaceId()) return write();
+    final before = await _spaceBalance(spaceId);
+    final result = await write();
+    final after = await _spaceBalance(spaceId);
+    if (after < 0 && after < before) {
+      throw NotEnoughMoney(-after, isReturn: isReturn);
+    }
+    return result;
+  });
 
   Future<String> defaultSpaceId() async => (await (select(
     shoppingSpaces,

@@ -90,8 +90,11 @@ class DriftTransactionRepository implements TransactionRepository {
     final expense = t.amountMinor.sum(
       filter: t.type.equalsValue(TransactionType.expense),
     );
+    final returned = t.amountMinor.sum(
+      filter: t.type.equalsValue(TransactionType.returned),
+    );
     final query = _db.selectOnly(t)
-      ..addColumns([income, expense])
+      ..addColumns([income, expense, returned])
       ..where(
         t.deletedAt.isNull() &
             t.occurredAt.isBiggerOrEqualValue(start) &
@@ -99,7 +102,7 @@ class DriftTransactionRepository implements TransactionRepository {
       );
     return query.watchSingle().map(
       (row) => MonthSummary(
-        incomeMinor: row.read(income) ?? 0,
+        incomeMinor: (row.read(income) ?? 0) - (row.read(returned) ?? 0),
         expenseMinor: row.read(expense) ?? 0,
       ),
     );
@@ -137,8 +140,9 @@ class DriftTransactionRepository implements TransactionRepository {
       }
     }
 
-    await (draft.type == TransactionType.expense
-        ? _db.spendFrom(spaceId!, write)
+    final isReturn = draft.type == TransactionType.returned;
+    await (isReturn || draft.type == TransactionType.expense
+        ? _db.spendFrom(spaceId!, write, isReturn: isReturn)
         : write());
   }
 

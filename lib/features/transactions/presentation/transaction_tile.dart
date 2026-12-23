@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/money/money.dart';
 import '../../../core/widgets/cards.dart';
+import '../../reports/domain/month_report.dart';
 import '../domain/transaction_entry.dart';
 import '../../../core/l10n/l10n.dart';
 
@@ -37,6 +38,7 @@ class TransactionTile extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final isTransfer = entry.type == TransactionType.transfer;
+    final isReturn = entry.type == TransactionType.returned;
     final isIncome =
         entry.type == TransactionType.income ||
         entry.type == TransactionType.moneyIn;
@@ -54,6 +56,8 @@ class TransactionTile extends StatelessWidget {
       leading: IconBadge(
         icon: isTransfer
             ? LucideIcons.arrowLeftRight
+            : isReturn
+            ? LucideIcons.undo2
             : entry.type.isDebt
             ? LucideIcons.handshake
             : categoryIcon(entry.categoryIconKey),
@@ -61,6 +65,8 @@ class TransactionTile extends StatelessWidget {
       title: Text(
         isTransfer
             ? 'Transfer'.tr
+            : isReturn
+            ? entry.type.label
             : entry.person ?? (entry.categoryName ?? 'Other'.tr).trName,
       ),
       subtitle: Text(
@@ -74,13 +80,7 @@ class TransactionTile extends StatelessWidget {
         style: TextStyle(color: scheme.onSurfaceVariant),
       ),
       trailing: Text(
-        Money.format(
-          entry.type == TransactionType.expense ||
-                  entry.type == TransactionType.moneyOut
-              ? -entry.amountMinor
-              : entry.amountMinor,
-          showSign: isIncome,
-        ),
+        Money.format(signedMinor(entry), showSign: isIncome),
         style: theme.textTheme.titleSmall?.copyWith(
           color: isIncome ? scheme.primary : scheme.onSurface,
           fontFeatures: const [FontFeature.tabularFigures()],

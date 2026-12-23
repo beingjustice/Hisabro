@@ -7,7 +7,9 @@ import '../../../app/providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/select_field.dart';
+import '../../backup/backup_provider.dart';
 import '../../backup/presentation/backup_tile.dart';
+import '../../backup/presentation/delete_data.dart';
 import '../../alarms/presentation/alarm_sheet.dart';
 import '../../lock/app_lock.dart';
 import '../../update/update_provider.dart';
@@ -93,6 +95,10 @@ class SettingsPage extends ConsumerWidget {
               if (ref.watch(updaterProvider) != null) const VersionTile(),
             ],
           ),
+          if (ref.watch(backupServiceProvider) != null) ...[
+            const SizedBox(height: Insets.md),
+            const CardGroup(children: [DeleteDataTile()]),
+          ],
         ],
       ),
     );

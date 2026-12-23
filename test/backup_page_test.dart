@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show DatabaseConnection;
@@ -25,8 +26,6 @@ class _FakeAccount implements CloudAccount {
   CloudStore storeFor(String email) => _NoStore();
 }
 
-class _NoStore extends Fake implements CloudStore {}
-
 class _FakeService extends BackupService {
   _FakeService(AppDatabase db, SharedPreferences preferences)
     : super(
@@ -38,15 +37,29 @@ class _FakeService extends BackupService {
       );
 
   int syncs = 0;
+  int cloudDeletes = 0;
   BackupProblem? problem;
+  Completer<void>? wait;
 
   @override
   Future<bool> sync(CloudStore store) async {
     syncs++;
+    await wait?.future;
     if (problem case final p?) throw p;
     return false;
   }
+
+  @override
+  Future<void> deleteCloud(CloudStore store) async {
+    if (problem case final p?) throw p;
+    cloudDeletes++;
+  }
+
+  @override
+  Future<void> deleteFiles() async {}
 }
+
+class _NoStore extends Fake implements CloudStore {}
 
 void main() {
   testWidgets('signs in, backs up after a change, and signs out', (
@@ -106,13 +119,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(service.syncs, 2);
 
+    // Later backups are silent, also while busy or briefly offline.
+    service.wait = Completer();
+    service.problem = BackupProblem.offline;
+    await earn();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    expect(service.syncs, 3);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.textContaining('Backed up'), findsOneWidget);
+    service.wait!.complete();
+    service.wait = null;
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Backed up'), findsOneWidget);
+
     // Data is only removed from the phone after a finished backup.
     service.problem = BackupProblem.offline;
     await tap('me@example.com');
     await tap('Sign out and remove data');
     await tap('Delete');
     expect(find.textContaining('Nothing was removed'), findsOneWidget);
-    expect((await db.select(db.accounts).get()).single.openingBalanceMinor, 5);
+    expect((await db.select(db.accounts).get()).single.openingBalanceMinor, 10);
 
     service.problem = null;
     await tap('Sign out and remove data');
@@ -136,6 +163,35 @@ void main() {
     }
     expect(find.textContaining('is from me@example.com'), findsOneWidget);
     await tap('Cancel');
+    expect(find.text('Sign in with Google'), findsOneWidget);
+
+    // Everything goes, but the phone only after the cloud.
+    account.email = 'me@example.com';
+    await tap('Sign in with Google');
+    await preferences.setString(
+      'alarms',
+      '[{"id":1,"minute":540,"days":[1],"label":"","ring":1,"snooze":0,'
+          '"deleteAfter":false,"on":true}]',
+    );
+    ProviderScope.containerOf(tester.element(find.byType(HisabroApp)))
+        .invalidate(alarmsProvider);
+    service.problem = BackupProblem.offline;
+    await tester.ensureVisible(find.text('Delete all my data'));
+    await tap('Delete all my data');
+    await tap('Delete everything');
+    await tap('Delete');
+    expect(find.textContaining('still on this phone'), findsOneWidget);
+    expect(
+      (await db.select(db.accounts).get()).single.openingBalanceMinor,
+      greaterThan(0),
+    );
+    service.problem = null;
+    await tap('Delete everything');
+    await tap('Delete');
+    expect(service.cloudDeletes, 1);
+    expect((await db.select(db.accounts).get()).single.openingBalanceMinor, 0);
+    expect(preferences.getString('alarms'), '[]');
+    expect(preferences.getKeys(), isNot(contains('backup_email')));
     expect(find.text('Sign in with Google'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
