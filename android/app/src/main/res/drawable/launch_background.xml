@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The splash screen before Android 12. Later versions use values-v31. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/ic_launcher_background" />
+    <item android:drawable="@drawable/splash_logo" android:gravity="center"
+        android:width="288dp" android:height="288dp" />
+    <item android:drawable="@drawable/splash_name"
+        android:gravity="bottom|center_horizontal" android:bottom="60dp"
+        android:width="200dp" android:height="80dp" />
+</layer-list>

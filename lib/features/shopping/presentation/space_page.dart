@@ -1,0 +1,259 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/providers.dart';
+import '../../../core/money/money.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/async_view.dart';
+import '../../../core/widgets/sheets.dart';
+import '../../../core/widgets/cards.dart';
+import '../../reports/domain/month_report.dart';
+import '../../transactions/domain/transaction_entry.dart';
+import '../../transactions/presentation/transaction_tile.dart';
+import '../domain/shopping.dart';
+import 'shopping_page.dart';
+import '../../../core/l10n/l10n.dart';
+
+class SpacePage extends ConsumerStatefulWidget {
+  const SpacePage({super.key, required this.id});
+
+  final String id;
+
+  @override
+  ConsumerState<SpacePage> createState() => _SpacePageState();
+}
+
+class _SpacePageState extends ConsumerState<SpacePage> {
+  var _month = DateTime(DateTime.now().year, DateTime.now().month);
+
+  void _shift(int months) =>
+      setState(() => _month = DateTime(_month.year, _month.month + months));
+
+  Future<void> _open(DateTime day) async {
+    try {
+      final id = await ref
+          .read(shoppingRepositoryProvider)
+          .openDay(widget.id, day);
+      if (!mounted) return;
+      setState(() => _month = DateTime(day.year, day.month));
+      context.push('/bazar-list/$id');
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not open the list. Try again.'.tr)),
+      );
+    }
+  }
+
+  Future<void> _pickDay() async {
+    final now = DateTime.now();
+    final day = await showDatePicker(
+      context: context,
+      initialDate: now,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(now.year + 1, 12, 31),
+    );
+    if (day != null) await _open(day);
+  }
+
+  Future<void> _delete() async {
+    final deleted = await confirmDelete(
+      context,
+      title: 'Delete this space?'.tr,
+      message:
+          'Its bazar lists are removed. Its income, expenses and remaining '
+                  'money move to Personal.'
+              .tr,
+      onDelete: () =>
+          ref.read(shoppingRepositoryProvider).deleteSpace(widget.id),
+    );
+    if (deleted && mounted) context.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final space = ref
+        .watch(spacesProvider)
+        .value
+        ?.where((s) => s.id == widget.id)
+        .firstOrNull;
+    final name = space?.name ?? '';
+    final provider = spaceMonthProvider((widget.id, _month));
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(name.trName),
+        actions: [
+          PopupMenuButton<VoidCallback>(
+            onSelected: (action) => action(),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: () => showAppSheet<void>(
+                  context,
+                  SpaceSheet(id: widget.id, name: name),
+                ),
+                child: Text('Rename'.tr),
+              ),
+              if (space?.isDefault == false)
+                PopupMenuItem(value: _delete, child: Text('Delete'.tr)),
+            ],
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: AsyncView(
+                value: ref.watch(provider),
+                onRetry: () => ref.invalidate(provider),
+                builder: (lists) => AsyncView(
+                  value: ref.watch(transactionsProvider),
+                  onRetry: () => ref.invalidate(transactionsProvider),
+                  builder: (entries) =>
+                      _content(lists, entries, space?.balanceMinor ?? 0),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(Insets.md),
+              child: Row(
+                spacing: Insets.sm,
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => context.push(
+                        '/space/${widget.id}/add',
+                        extra: (space?.balanceMinor ?? 0) <= 0,
+                      ),
+                      child: Text('Add entry'.tr),
+                    ),
+                  ),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () => _open(DateTime.now()),
+                      child: Text("Today's bazar".tr),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _content(
+    List<ShoppingList> lists,
+    List<TransactionEntry> all,
+    int balance,
+  ) {
+    final theme = Theme.of(context);
+    final report = MonthReport(
+      _month,
+      all.where((e) => e.spaceId == widget.id),
+    );
+    final others = [
+      for (final e in report.entries.reversed)
+        if (e.shoppingListId == null) e,
+    ];
+    Widget hint(String text) => PaddedCard(
+      child: SizedBox(
+        width: double.infinity,
+        child: Text(
+          text,
+          style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+        ),
+      ),
+    );
+    return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+      children: [
+        BalanceCard(
+          label: 'Left in this space'.tr,
+          minor: balance,
+          valueKey: const Key('space-balance'),
+          footer: balance <= 0
+              ? 'Add income before you spend from this space.'.tr
+              : null,
+        ),
+        const SizedBox(height: Insets.sm),
+        Row(
+          children: [
+            IconButton(
+              tooltip: 'Previous month'.tr,
+              icon: const Icon(LucideIcons.chevronLeft),
+              onPressed: () => _shift(-1),
+            ),
+            Expanded(
+              child: Text(
+                formatDate('MMMM yyyy', _month),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium,
+              ),
+            ),
+            IconButton(
+              tooltip: 'Next month'.tr,
+              icon: const Icon(LucideIcons.chevronRight),
+              onPressed: () => _shift(1),
+            ),
+          ],
+        ),
+        const SizedBox(height: Insets.xs),
+        Row(
+          spacing: Insets.sm,
+          children: [
+            MoneyStat('Income', report.incomeMinor, LucideIcons.arrowDownLeft),
+            MoneyStat(
+              'Spent',
+              report.expenseMinor,
+              LucideIcons.arrowUpRight,
+              valueKey: const Key('month-total'),
+            ),
+          ],
+        ),
+        const SizedBox(height: Insets.md),
+        SectionTitle('Bazar'.tr, action: 'Pick a date'.tr, onAction: _pickDay),
+        if (lists.isEmpty)
+          hint('No bazar lists this month.'.tr)
+        else
+          CardGroup(
+            children: [
+              for (final l in lists)
+                ListTile(
+                  onTap: () => context.push('/bazar-list/${l.id}'),
+                  leading: const IconBadge(icon: LucideIcons.shoppingBasket),
+                  title: Text(formatDate('EEE, d MMM', l.day)),
+                  subtitle: Text(
+                    l.itemCount == 0
+                        ? 'Empty list'.tr
+                        : '{bought} of {total} bought'.trArgs({
+                            'bought': l.boughtCount,
+                            'total': l.itemCount,
+                          }),
+                  ),
+                  trailing: Text(
+                    Money.format(l.totalMinor),
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
+            ],
+          ),
+        const SizedBox(height: Insets.md),
+        SectionTitle('Other income and expenses'.tr),
+        if (others.isEmpty)
+          hint('Rent, transport, salary and so on go here.'.tr)
+        else
+          CardGroup(
+            children: [
+              for (final e in others)
+                TransactionTile(entry: e, showSpace: false),
+            ],
+          ),
+        const SizedBox(height: Insets.md),
+      ],
+    );
+  }
+}

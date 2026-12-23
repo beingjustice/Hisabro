@@ -1,0 +1,145 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart' show DatabaseConnection;
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hisabro/app/app.dart';
+import 'package:hisabro/app/providers.dart';
+import 'package:hisabro/core/database/app_database.dart';
+import 'package:hisabro/features/backup/backup_provider.dart';
+import 'package:hisabro/features/backup/data/backup_service.dart';
+import 'package:hisabro/features/backup/domain/cloud.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _FakeAccount implements CloudAccount {
+  String? email = 'me@example.com';
+  int signOuts = 0;
+
+  @override
+  Future<String?> signIn() async => email;
+  @override
+  Future<void> signOut() async => signOuts++;
+  @override
+  CloudStore storeFor(String email) => _NoStore();
+}
+
+class _NoStore extends Fake implements CloudStore {}
+
+class _FakeService extends BackupService {
+  _FakeService(AppDatabase db, SharedPreferences preferences)
+    : super(
+        db: db,
+        preferences: preferences,
+        temporary: Directory(''),
+        receipts: Directory(''),
+        sounds: Directory(''),
+      );
+
+  int syncs = 0;
+  BackupProblem? problem;
+
+  @override
+  Future<bool> sync(CloudStore store) async {
+    syncs++;
+    if (problem case final p?) throw p;
+    return false;
+  }
+}
+
+void main() {
+  testWidgets('signs in, backs up after a change, and signs out', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    final db = AppDatabase(
+      DatabaseConnection(
+        NativeDatabase.memory(),
+        closeStreamsSynchronously: true,
+      ),
+    );
+    final account = _FakeAccount()..email = null;
+    final service = _FakeService(db, preferences);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          preferencesProvider.overrideWithValue(preferences),
+          databaseProvider.overrideWithValue(db),
+          cloudAccountProvider.overrideWithValue(account),
+          backupServiceProvider.overrideWithValue(service),
+        ],
+        child: const HisabroApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Future<void> tap(String text) async {
+      await tester.tap(find.text(text));
+      await tester.pumpAndSettle();
+    }
+
+    await tap('Settings');
+    await tap('Sign in with Google');
+    expect(find.text('Sign-in was cancelled.'), findsOneWidget);
+    expect(service.syncs, 0);
+
+    account.email = 'me@example.com';
+    await tap('Sign in with Google');
+    expect(find.text('me@example.com'), findsOneWidget);
+    expect(find.textContaining('Backed up'), findsOneWidget);
+    expect(service.syncs, 1);
+
+    // A change is backed up by itself a little later.
+    Future<void> earn() => tester.runAsync(
+      () => db.customUpdate(
+        'UPDATE accounts SET opening_balance_minor = opening_balance_minor + 5',
+        updates: {db.accounts},
+      ),
+    );
+    await earn();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(service.syncs, 2);
+
+    // Data is only removed from the phone after a finished backup.
+    service.problem = BackupProblem.offline;
+    await tap('me@example.com');
+    await tap('Sign out and remove data');
+    await tap('Delete');
+    expect(find.textContaining('Nothing was removed'), findsOneWidget);
+    expect((await db.select(db.accounts).get()).single.openingBalanceMinor, 5);
+
+    service.problem = null;
+    await tap('Sign out and remove data');
+    await tap('Delete');
+    expect(find.text('Sign in with Google'), findsOneWidget);
+    expect((await db.select(db.accounts).get()).single.openingBalanceMinor, 0);
+    expect(account.signOuts, 1);
+    expect(preferences.getKeys(), isNot(contains('backup_owner')));
+
+    // Someone else's data is not mixed in without asking.
+    await tap('Sign in with Google');
+    await earn();
+    await tester.pumpAndSettle();
+    await tap('me@example.com');
+    await tap('Sign out');
+    account.email = 'other@example.com';
+    await tester.tap(find.text('Sign in with Google'));
+    // The row keeps spinning behind the question, so this never settles.
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.textContaining('is from me@example.com'), findsOneWidget);
+    await tap('Cancel');
+    expect(find.text('Sign in with Google'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+    await db.close();
+  });
+}

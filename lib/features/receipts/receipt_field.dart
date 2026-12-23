@@ -1,0 +1,107 @@
+import 'dart:io';
+
+import 'package:image_picker/image_picker.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/sheets.dart';
+import '../../core/l10n/l10n.dart';
+
+/// Adds, shows or removes a receipt photo.
+class ReceiptField extends StatelessWidget {
+  const ReceiptField({super.key, required this.photo, required this.onChanged});
+
+  final File? photo;
+
+  /// Called with the picked photo's path, or null when it was removed.
+  final ValueChanged<String?> onChanged;
+
+  Future<void> _pick(BuildContext context) async {
+    final source = await showAppSheet<ImageSource>(
+      context,
+      SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (source, label, icon) in const [
+              (ImageSource.camera, 'Take a photo', LucideIcons.camera),
+              (ImageSource.gallery, 'Choose from gallery', LucideIcons.images),
+            ])
+              Builder(
+                builder: (context) => ListTile(
+                  leading: Icon(icon),
+                  title: Text(label.tr),
+                  onTap: () => Navigator.pop(context, source),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (source == null) return;
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 1600,
+        maxHeight: 1600,
+        imageQuality: 80,
+      );
+      if (picked != null) onChanged(picked.path);
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not open the photo. Try again.'.tr)),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final photo = this.photo;
+    if (photo == null) {
+      return ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: const Icon(LucideIcons.camera),
+        title: Text('Add receipt photo'.tr),
+        trailing: const Icon(LucideIcons.chevronRight),
+        onTap: () => _pick(context),
+      );
+    }
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.file(
+          photo,
+          width: 48,
+          height: 48,
+          fit: BoxFit.cover,
+          cacheWidth: 144,
+          errorBuilder: (_, _, _) => const Icon(LucideIcons.imageOff),
+        ),
+      ),
+      title: Text('Receipt photo'.tr),
+      subtitle: Text('Tap to view'.tr),
+      trailing: IconButton(
+        tooltip: 'Remove receipt'.tr,
+        icon: const Icon(LucideIcons.x),
+        onPressed: () => onChanged(null),
+      ),
+      onTap: () => Navigator.of(context, rootNavigator: true).push(
+        MaterialPageRoute<void>(
+          builder: (_) => Scaffold(
+            appBar: AppBar(title: Text('Receipt'.tr)),
+            body: Padding(
+              padding: const EdgeInsets.all(Insets.sm),
+              child: InteractiveViewer(
+                maxScale: 6,
+                child: Center(child: Image.file(photo)),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

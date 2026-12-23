@@ -1,0 +1,198 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../features/accounts/presentation/accounts_page.dart';
+import '../features/bills/presentation/bills_page.dart';
+import '../features/budgets/presentation/budgets_page.dart';
+import '../features/debts/presentation/debt_detail_page.dart';
+import '../features/debts/presentation/debt_form_page.dart';
+import '../features/debts/presentation/debts_page.dart';
+import '../features/dashboard/presentation/dashboard_page.dart';
+import '../features/goals/presentation/goals_page.dart';
+import '../features/reports/presentation/report_page.dart';
+import '../features/settings/presentation/privacy_page.dart';
+import '../features/settings/presentation/settings_page.dart';
+import '../features/shopping/presentation/shopping_list_page.dart';
+import '../features/shopping/presentation/shopping_page.dart';
+import '../features/shopping/presentation/space_page.dart';
+import '../features/transactions/domain/transaction_entry.dart';
+import '../features/transactions/presentation/transaction_form_page.dart';
+import '../features/transactions/presentation/transactions_page.dart';
+import '../core/l10n/l10n.dart';
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final rootKey = GlobalKey<NavigatorState>();
+  StatefulShellBranch branch(String path, Widget page) => StatefulShellBranch(
+    routes: [GoRoute(path: path, builder: (_, _) => page)],
+  );
+  final router = GoRouter(
+    navigatorKey: rootKey,
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => _AppShell(shell: shell),
+        branches: [
+          branch('/', const DashboardPage()),
+          branch('/spaces', const ShoppingPage()),
+          branch('/transactions', const TransactionsPage()),
+          branch('/settings', const SettingsPage()),
+        ],
+      ),
+      for (final (path, page) in [
+        ('/accounts', const AccountsPage()),
+        ('/transfer', const TransactionFormPage.transfer()),
+        ('/bills', const BillsPage()),
+        ('/goals', const GoalsPage()),
+        ('/privacy', const PrivacyPage()),
+      ])
+        GoRoute(
+          path: path,
+          parentNavigatorKey: rootKey,
+          builder: (_, _) => page,
+        ),
+      GoRoute(
+        path: '/report',
+        parentNavigatorKey: rootKey,
+        builder: (_, state) => ReportPage(month: state.extra as DateTime?),
+      ),
+      GoRoute(
+        path: '/space/:id',
+        parentNavigatorKey: rootKey,
+        builder: (_, state) => SpacePage(id: state.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: 'add',
+            parentNavigatorKey: rootKey,
+            builder: (_, state) => TransactionFormPage(
+              spaceId: state.pathParameters['id'],
+              startWithIncome: state.extra == true,
+            ),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/bazar-list/:id',
+        parentNavigatorKey: rootKey,
+        builder: (_, state) =>
+            ShoppingListPage(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/budgets',
+        parentNavigatorKey: rootKey,
+        builder: (_, _) => const BudgetsPage(),
+      ),
+      GoRoute(
+        path: '/debts',
+        parentNavigatorKey: rootKey,
+        builder: (_, _) => const DebtsPage(),
+        routes: [
+          GoRoute(
+            path: 'new',
+            parentNavigatorKey: rootKey,
+            builder: (_, _) => const DebtFormPage(),
+          ),
+          GoRoute(
+            path: ':id',
+            parentNavigatorKey: rootKey,
+            builder: (_, state) =>
+                DebtDetailPage(id: state.pathParameters['id']!),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/transaction',
+        parentNavigatorKey: rootKey,
+        builder: (_, state) =>
+            TransactionFormPage(existing: state.extra as TransactionEntry?),
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});
+
+class _AppShell extends StatelessWidget {
+  const _AppShell({required this.shell});
+
+  final StatefulNavigationShell shell;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    Widget item(int index, String label, IconData icon) => Expanded(
+      child: _NavItem(
+        label: label,
+        icon: icon,
+        isSelected: shell.currentIndex == index,
+        onTap: () =>
+            shell.goBranch(index, initialLocation: index == shell.currentIndex),
+      ),
+    );
+    return Scaffold(
+      body: shell,
+      bottomNavigationBar: Material(
+        color: scheme.surfaceContainer,
+        shape: Border(top: BorderSide(color: scheme.outlineVariant)),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 68,
+            child: Row(
+              children: [
+                item(0, 'Home'.tr, LucideIcons.house),
+                item(1, 'Spaces'.tr, LucideIcons.layoutGrid),
+                item(2, 'Activity'.tr, LucideIcons.receiptText),
+                item(3, 'Settings'.tr, LucideIcons.settings),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.label,
+    required this.icon,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = isSelected
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurfaceVariant;
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: InkResponse(
+        onTap: onTap,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 4,
+          children: [
+            Icon(icon, size: 24, color: color),
+            Text(
+              label,
+              maxLines: 1,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: color,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
