@@ -76,8 +76,7 @@ class UpdateNotifier extends Notifier<UpdateState> {
     final updater = ref.read(updaterProvider)!;
     final installed = state.installed;
     try {
-      if (_file case (final code, _) when code == update.code) {
-      } else {
+      if (_file?.$1 != update.code) {
         void show(double progress) {
           if (!ref.mounted) return;
           state = UpdateState(
