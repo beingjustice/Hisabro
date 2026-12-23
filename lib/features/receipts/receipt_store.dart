@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
-/// Keeps receipt photos in the app's private folder. Transactions refer to
-/// them by file name, because the folder's full path can change.
+/// Keeps receipt photos and the pictures of spaces in the app's private folder.
+/// They are referred to by file name, because the folder's full path can change.
 class ReceiptStore {
   ReceiptStore(Directory appFolder)
     : _folder = Directory(p.join(appFolder.path, 'receipts'));

@@ -41,7 +41,7 @@
 - **Backup:** sign in with Google and it runs by itself. A new phone gets
   everything back.
 - **Delete all my data:** clears the phone and the backup in Google Drive.
-- **App lock:** fingerprint, face or PIN.
+- **App lock:** your own PIN, fingerprint or face, or all of them.
 - Works without internet, in light and dark.
 
 ## Install

@@ -8,6 +8,49 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/sheets.dart';
 import '../../core/l10n/l10n.dart';
 
+/// Lets the user take or choose a photo. Returns its path, or null when they
+/// did not.
+Future<String?> pickPhoto(BuildContext context, {double maxSize = 1600}) async {
+  final source = await showAppSheet<ImageSource>(
+    context,
+    SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (source, label, icon) in const [
+            (ImageSource.camera, 'Take a photo', LucideIcons.camera),
+            (ImageSource.gallery, 'Choose from gallery', LucideIcons.images),
+          ])
+            Builder(
+              builder: (context) => ListTile(
+                leading: Icon(icon),
+                title: Text(label.tr),
+                onTap: () => Navigator.pop(context, source),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+  if (source == null) return null;
+  try {
+    final picked = await ImagePicker().pickImage(
+      source: source,
+      maxWidth: maxSize,
+      maxHeight: maxSize,
+      imageQuality: 80,
+    );
+    return picked?.path;
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not open the photo. Try again.'.tr)),
+      );
+    }
+    return null;
+  }
+}
+
 /// Adds, shows or removes a receipt photo.
 class ReceiptField extends StatelessWidget {
   const ReceiptField({super.key, required this.photo, required this.onChanged});
@@ -18,42 +61,8 @@ class ReceiptField extends StatelessWidget {
   final ValueChanged<String?> onChanged;
 
   Future<void> _pick(BuildContext context) async {
-    final source = await showAppSheet<ImageSource>(
-      context,
-      SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final (source, label, icon) in const [
-              (ImageSource.camera, 'Take a photo', LucideIcons.camera),
-              (ImageSource.gallery, 'Choose from gallery', LucideIcons.images),
-            ])
-              Builder(
-                builder: (context) => ListTile(
-                  leading: Icon(icon),
-                  title: Text(label.tr),
-                  onTap: () => Navigator.pop(context, source),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-    if (source == null) return;
-    try {
-      final picked = await ImagePicker().pickImage(
-        source: source,
-        maxWidth: 1600,
-        maxHeight: 1600,
-        imageQuality: 80,
-      );
-      if (picked != null) onChanged(picked.path);
-    } catch (_) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not open the photo. Try again.'.tr)),
-      );
-    }
+    final path = await pickPhoto(context);
+    if (path != null) onChanged(path);
   }
 
   @override

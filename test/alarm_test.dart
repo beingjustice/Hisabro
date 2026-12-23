@@ -184,7 +184,7 @@ void main() {
     await tap(find.text('Rings for'));
     await tap(find.text('5 min'));
     await tap(find.text('Snooze'));
-    await tap(find.text('Off'));
+    await tap(find.text('Off').last);
 
     await tap(find.text('Save alarm'));
     expect(find.textContaining('Notifications are off.'), findsOneWidget);

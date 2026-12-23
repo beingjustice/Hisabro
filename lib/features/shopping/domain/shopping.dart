@@ -45,6 +45,8 @@ abstract final class Quantity {
 /// A part of the user's life with its own money, such as home or office.
 @freezed
 abstract class ShoppingSpace with _$ShoppingSpace {
+  const ShoppingSpace._();
+
   const factory ShoppingSpace({
     required String id,
     required String name,
@@ -56,7 +58,21 @@ abstract class ShoppingSpace with _$ShoppingSpace {
     /// Spending, bazar included.
     required int todayMinor,
     required int monthMinor,
+
+    /// The name of an accent colour. Null for the usual one.
+    String? color,
+
+    /// The key of a picture, or [photoPrefix] and a file name. Null for the
+    /// usual one.
+    String? avatar,
   }) = _ShoppingSpace;
+
+  static const photoPrefix = 'photo:';
+
+  /// The file name of the user's own picture.
+  String? get photoName => avatar != null && avatar!.startsWith(photoPrefix)
+      ? avatar!.substring(photoPrefix.length)
+      : null;
 }
 
 /// One day's shopping in one space.
@@ -100,8 +116,13 @@ abstract class ShoppingItem with _$ShoppingItem {
 
 abstract interface class ShoppingRepository {
   Stream<List<ShoppingSpace>> watchSpaces(DateTime now);
-  Future<void> createSpace(String name);
-  Future<void> renameSpace(String id, String name);
+  Future<void> createSpace(String name, {String? color, String? avatar});
+  Future<void> updateSpace(
+    String id, {
+    required String name,
+    required String? color,
+    required String? avatar,
+  });
 
   /// Removes the space and its lists. Its income and expenses move to the
   /// default space, which itself cannot be deleted.

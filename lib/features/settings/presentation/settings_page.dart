@@ -11,7 +11,7 @@ import '../../backup/backup_provider.dart';
 import '../../backup/presentation/backup_tile.dart';
 import '../../backup/presentation/delete_data.dart';
 import '../../alarms/presentation/alarm_sheet.dart';
-import '../../lock/app_lock.dart';
+import '../../lock/lock_sheet.dart';
 import '../../update/update_provider.dart';
 import '../../update/update_sheet.dart';
 import '../../../core/l10n/l10n.dart';

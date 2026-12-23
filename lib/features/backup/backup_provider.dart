@@ -31,8 +31,8 @@ class BackupState {
   final BackupProblem? problem;
 
   /// Whether the user waits for their data, right after signing in. Every
-  /// later backup is silent.
-  bool get isFirst => isBusy && lastAt == null;
+  /// later backup is silent, and so is trying again after a problem.
+  bool get isFirst => isBusy && lastAt == null && problem == null;
 
   /// The problem to show. One that goes away by itself, such as no internet,
   /// only counts once it has lasted a day.

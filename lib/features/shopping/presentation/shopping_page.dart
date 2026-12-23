@@ -11,6 +11,7 @@ import '../../../core/widgets/sheets.dart';
 import '../../../core/widgets/cards.dart';
 import '../domain/shopping.dart';
 import 'space_avatar.dart';
+import 'space_sheet.dart';
 import '../../../core/l10n/l10n.dart';
 
 class ShoppingPage extends ConsumerWidget {
@@ -81,50 +82,4 @@ class _SpaceTile extends StatelessWidget {
       ),
     );
   }
-}
-
-class SpaceSheet extends ConsumerStatefulWidget {
-  const SpaceSheet({super.key, this.id, this.name = ''});
-
-  final String? id;
-  final String name;
-
-  @override
-  ConsumerState<SpaceSheet> createState() => _SpaceSheetState();
-}
-
-class _SpaceSheetState extends ConsumerState<SpaceSheet> {
-  late final _name = TextEditingController(text: widget.name.trName);
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => SheetForm(
-    title: widget.id == null ? 'New space'.tr : 'Rename space'.tr,
-    children: [
-      NameField(
-        key: const Key('space-name'),
-        controller: _name,
-        hint: 'Home, office…'.tr,
-      ),
-      SubmitButton(
-        label: 'Save space'.tr,
-        onSubmit: () async {
-          final repository = ref.read(shoppingRepositoryProvider);
-          final id = widget.id;
-          await (id == null
-              ? repository.createSpace(_name.text)
-              : repository.renameSpace(
-                  id,
-                  _name.text == widget.name.trName ? widget.name : _name.text,
-                ));
-          if (context.mounted) Navigator.pop(context);
-        },
-      ),
-    ],
-  );
 }

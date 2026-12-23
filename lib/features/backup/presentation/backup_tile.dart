@@ -101,7 +101,6 @@ class _BackupTileState extends ConsumerState<BackupTile> {
   Widget build(BuildContext context) {
     final backup = ref.watch(backupProvider);
     final email = backup.email;
-    final isBusy = _signingIn || backup.isFirst;
     final needsSignIn = email == null || backup.problem == BackupProblem.signIn;
     return ListTile(
       leading: Icon(
@@ -124,17 +123,14 @@ class _BackupTileState extends ConsumerState<BackupTile> {
             ? null
             : TextStyle(color: Theme.of(context).colorScheme.error),
       ),
-      trailing: isBusy
-          ? const SizedBox.square(
-              dimension: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : const Icon(LucideIcons.chevronRight),
-      onTap: isBusy
+      // Never a spinner: the text says what is going on, and nobody has to
+      // wait for a backup.
+      trailing: const Icon(LucideIcons.chevronRight),
+      onTap: !needsSignIn
+          ? () => showAppSheet<void>(context, const _BackupSheet())
+          : _signingIn
           ? null
-          : needsSignIn
-          ? _start
-          : () => showAppSheet<void>(context, const _BackupSheet()),
+          : _start,
     );
   }
 }

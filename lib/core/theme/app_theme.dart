@@ -16,6 +16,25 @@ abstract final class Corners {
   static const badge = 13.0;
 }
 
+/// The colours a space can have. The names are stored, so they must not change.
+enum Accent {
+  green(Color(0xFF1F6F5C), Color(0xFF6FBFA9)),
+  blue(Color(0xFF1F5FA8), Color(0xFF82B4EE)),
+  violet(Color(0xFF6A4BB0), Color(0xFFB9A3F0)),
+  rose(Color(0xFFB03A66), Color(0xFFF09DB8)),
+  orange(Color(0xFFA8501C), Color(0xFFF0A878)),
+  gold(Color(0xFF7E6410), Color(0xFFDDBF62)),
+  teal(Color(0xFF0F6E84), Color(0xFF78C4D8)),
+  slate(Color(0xFF4A5768), Color(0xFFAEBACB));
+
+  const Accent(this.light, this.dark);
+  final Color light;
+  final Color dark;
+
+  Color of(Brightness brightness) =>
+      brightness == Brightness.light ? light : dark;
+}
+
 /// Neutral page, white cards, one green accent.
 abstract final class AppTheme {
   static const _light = ColorScheme.light(
@@ -70,26 +89,38 @@ abstract final class AppTheme {
 
   static ThemeData get light => _build(_light);
 
-  /// [base] with blue in place of green, for the Personal space.
-  static ThemeData personal(ThemeData base) => _build(
-    base.brightness == Brightness.light
-        ? _light.copyWith(
-            primary: const Color(0xFF1F5FA8),
-            primaryContainer: const Color(0xFF143257),
-            secondary: const Color(0xFF1F5FA8),
-            secondaryContainer: const Color(0xFFE1ECF9),
-            onSecondaryContainer: const Color(0xFF17487F),
-          )
-        : _dark.copyWith(
-            primary: const Color(0xFF82B4EE),
-            onPrimary: const Color(0xFF0A2340),
-            primaryContainer: const Color(0xFF17304F),
-            secondary: const Color(0xFF82B4EE),
-            onSecondary: const Color(0xFF0A2340),
-            secondaryContainer: const Color(0xFF1C2D42),
-            onSecondaryContainer: const Color(0xFFA3CAF5),
-          ),
-  );
+  static final _tinted = <(Accent, Brightness), ThemeData>{};
+
+  /// The theme with [accent] in place of green, for the pages of one space.
+  static ThemeData tinted(Accent accent, Brightness brightness) =>
+      _tinted[(accent, brightness)] ??= _tint(accent, brightness);
+
+  static ThemeData _tint(Accent accent, Brightness brightness) {
+    final isLight = brightness == Brightness.light;
+    if (accent == Accent.green) return isLight ? light : dark;
+    final color = accent.of(brightness);
+    Color mix(Color other, double amount) => Color.lerp(color, other, amount)!;
+    return _build(
+      isLight
+          ? _light.copyWith(
+              primary: color,
+              primaryContainer: mix(Colors.black, 0.48),
+              secondary: color,
+              secondaryContainer: mix(Colors.white, 0.87),
+              onSecondaryContainer: mix(Colors.black, 0.22),
+            )
+          : _dark.copyWith(
+              primary: color,
+              onPrimary: mix(Colors.black, 0.8),
+              primaryContainer: mix(_dark.surface, 0.76),
+              secondary: color,
+              onSecondary: mix(Colors.black, 0.8),
+              secondaryContainer: mix(_dark.surface, 0.8),
+              onSecondaryContainer: mix(Colors.white, 0.25),
+            ),
+    );
+  }
+
   static ThemeData get dark => _build(_dark);
 
   /// Letter spacing would pull joined Bangla letters apart, and Bangla looks

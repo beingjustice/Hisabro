@@ -177,7 +177,9 @@ void main() {
     final sounds = await Directory(p.join(old.folder.path, 'sounds')).create();
     await File(p.join(sounds.path, 'My song.mp3')).writeAsString('song');
     await old.earn(5000, receipt: 'a.jpg');
-    await DriftShoppingRepository(old.db).createSpace('Basha');
+    await File(p.join(receipts.path, 'b.jpg')).writeAsString('avatar');
+    await DriftShoppingRepository(old.db)
+        .createSpace('Basha', color: 'rose', avatar: 'photo:b.jpg');
     await DriftAccountRepository(old.db).create(
       name: 'bKash',
       type: AccountType.mobileWallet,
@@ -209,6 +211,7 @@ void main() {
     String read(String a, String b) =>
         File(p.join(fresh.folder.path, a, b)).readAsStringSync();
     expect(read('receipts', 'a.jpg'), 'photo');
+    expect(read('receipts', 'b.jpg'), 'avatar');
     expect(read('sounds', 'My song.mp3'), 'song');
     expect(cloud.files, hasLength(sent), reason: 'the new phone adds nothing');
     expect(

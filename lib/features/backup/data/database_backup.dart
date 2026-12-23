@@ -7,6 +7,7 @@ import 'package:drift/native.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../shopping/domain/shopping.dart';
 
 const _settingsTable = 'backup_settings';
 
@@ -270,11 +271,15 @@ WHERE id = ?
     }
   }
 
-  /// Names of the receipt photos that are still in use.
-  Future<Set<String>> receiptNames() async => {
+  /// Names of the photos that are still in use: receipts and the pictures of
+  /// spaces, which are kept in the same folder.
+  Future<Set<String>> photoNames() async => {
     for (final r in await customSelect(
       'SELECT receipt_name AS n FROM transactions '
-      'WHERE receipt_name IS NOT NULL AND deleted_at IS NULL',
+      'WHERE receipt_name IS NOT NULL AND deleted_at IS NULL '
+      "UNION SELECT substr(avatar, ${ShoppingSpace.photoPrefix.length + 1}) "
+      'FROM shopping_spaces WHERE deleted_at IS NULL '
+      "AND avatar LIKE '${ShoppingSpace.photoPrefix}%'",
     ).get())
       r.read<String>('n'),
   };

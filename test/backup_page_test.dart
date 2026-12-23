@@ -10,7 +10,10 @@ import 'package:hisabro/app/providers.dart';
 import 'package:hisabro/core/database/app_database.dart';
 import 'package:hisabro/features/backup/backup_provider.dart';
 import 'package:hisabro/features/backup/data/backup_service.dart';
+import 'package:hisabro/features/backup/data/google_drive.dart';
 import 'package:hisabro/features/backup/domain/cloud.dart';
+import 'package:http/http.dart' show StreamedResponse;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -100,9 +103,16 @@ void main() {
     expect(find.text('Sign-in was cancelled.'), findsOneWidget);
     expect(service.syncs, 0);
 
+    // Also the first time nothing spins: the text says what is going on.
     account.email = 'me@example.com';
+    service.wait = Completer();
     await tap('Sign in with Google');
     expect(find.text('me@example.com'), findsOneWidget);
+    expect(find.text('Getting your data…'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    service.wait!.complete();
+    service.wait = null;
+    await tester.pumpAndSettle();
     expect(find.textContaining('Backed up'), findsOneWidget);
     expect(service.syncs, 1);
 
@@ -156,11 +166,7 @@ void main() {
     await tap('me@example.com');
     await tap('Sign out');
     account.email = 'other@example.com';
-    await tester.tap(find.text('Sign in with Google'));
-    // The row keeps spinning behind the question, so this never settles.
-    for (var i = 0; i < 10; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
+    await tap('Sign in with Google');
     expect(find.textContaining('is from me@example.com'), findsOneWidget);
     await tap('Cancel');
     expect(find.text('Sign in with Google'), findsOneWidget);
@@ -197,5 +203,33 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
     await db.close();
+  });
+
+  testWidgets('a Google answer that never ends counts as no internet', (
+    tester,
+  ) async {
+    final never = StreamController<List<int>>();
+    addTearDown(never.close);
+    for (final isTokenStuck in [true, false]) {
+      final drive = DriveStore(
+        MockClient.streaming(
+          (_, _) async => StreamedResponse(never.stream, 200),
+        ),
+        token: () =>
+            isTokenStuck ? Completer<String?>().future : Future.value('t'),
+        forget: (_) async {},
+      );
+      Object? error;
+      drive.list().then(
+        (_) {},
+        onError: (Object e) {
+          error = e;
+        },
+      );
+      await tester.pump(const Duration(minutes: 1));
+      expect(error, isNull);
+      await tester.pump(const Duration(minutes: 2));
+      expect(error, BackupProblem.offline);
+    }
   });
 }

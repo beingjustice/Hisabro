@@ -1,5 +1,6 @@
 package com.hisabro.hisabro
 
+import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.result.contract.ActivityResultContracts
 import io.flutter.embedding.android.FlutterFragmentActivity
@@ -30,6 +31,20 @@ class MainActivity : FlutterFragmentActivity() {
                 } catch (e: Exception) {
                     result.error("update", e.message, null)
                 }
+            }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hisabro/lock")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "sensors") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                // The names of the constants only exist from Android 10 on.
+                result.success(
+                    listOf(
+                        "fingerprint" to PackageManager.FEATURE_FINGERPRINT,
+                        "face" to "android.hardware.biometrics.face",
+                    ).filter { packageManager.hasSystemFeature(it.second) }.map { it.first }
+                )
             }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hisabro/alarm_sounds")
             .setMethodCallHandler { call, result ->

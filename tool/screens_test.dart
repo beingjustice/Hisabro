@@ -24,6 +24,8 @@ import 'package:hisabro/features/backup/backup_provider.dart';
 import 'package:hisabro/features/backup/data/backup_service.dart';
 import 'package:hisabro/features/bills/domain/bill.dart';
 import 'package:hisabro/features/debts/domain/debt.dart';
+import 'package:hisabro/features/lock/app_lock.dart';
+import 'package:hisabro/features/lock/lock_gate.dart';
 import 'package:hisabro/features/shopping/domain/shopping.dart';
 import 'package:hisabro/features/transactions/domain/transaction_entry.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,7 +34,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 const _out = String.fromEnvironment('OUT');
 const _keyboard = 300.0;
 
+class _Phone implements Authenticator {
+  @override
+  Future<bool> isAvailable() async => true;
+  @override
+  Future<Set<Biometric>> sensors() async => {Biometric.fingerprint};
+  @override
+  Future<Verdict> authenticate({
+    required String reason,
+    bool biometricOnly = false,
+  }) async => Verdict.yes;
+}
+
 void main() {
+  LockGate.grace = Duration.zero;
   for (final mode in [
     'light',
     'dark',
@@ -86,6 +101,7 @@ void main() {
         overrides: [
           preferencesProvider.overrideWithValue(preferences),
           databaseProvider.overrideWithValue(db),
+          authenticatorProvider.overrideWithValue(_Phone()),
           backupServiceProvider.overrideWithValue(
             BackupService(
               db: db,
@@ -229,6 +245,15 @@ void main() {
         await shot('settings-backup');
         await back();
       }
+      await tap(_text('App lock'));
+      await shot('lock');
+      await tap(_text('PIN'));
+      await shot('lock-pin');
+      for (var i = 0; i < 8; i++) {
+        await tap(find.byKey(const Key('pin-1')));
+      }
+      await shot('lock-on');
+      await back();
       await scroll(600);
       await shot('settings-end');
       if (mode.endsWith('dark')) {
@@ -331,7 +356,31 @@ void main() {
       await tap(_text('Spaces'));
       await tap(_text('Basha'));
       await shot('space');
+      await tap(_text('Basha'));
+      await shot('space-edit');
+      await tap(find.byKey(const Key('avatar-home')));
+      await tap(find.byKey(const Key('color-violet')));
+      await shot('space-edited');
+      await tap(_text('Save space'));
+      await shot('space-violet');
       await back();
+      await shot('spaces-end');
+
+      // Last, because it locks the app.
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pumpAndSettle();
+      await tap(find.byKey(const Key('pin-1')));
+      await tap(find.byKey(const Key('pin-2')));
+      await shot('locked');
 
       await close();
     });

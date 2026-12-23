@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/l10n/l10n.dart';
 import '../core/theme/app_theme.dart';
 import '../features/backup/backup_provider.dart';
-import '../features/lock/app_lock.dart';
+import '../features/lock/lock_gate.dart';
 import 'providers.dart';
 import 'router.dart';
 

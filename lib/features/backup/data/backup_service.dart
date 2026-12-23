@@ -234,7 +234,7 @@ class BackupService {
   Future<Map<String, File>> _files() async {
     final alarms = preferences.getString('alarms');
     return {
-      for (final name in await db.receiptNames())
+      for (final name in await db.photoNames())
         '$_receipt$name': File(p.join(receipts.path, p.basename(name))),
       if (alarms != null)
         for (final a in jsonDecode(alarms) as List)

@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hisabro/core/database/app_database.dart';
+import 'package:hisabro/features/backup/data/database_backup.dart';
 import 'package:hisabro/core/notifications/reminders.dart';
 import 'package:hisabro/features/accounts/data/drift_account_repository.dart';
 import 'package:hisabro/features/accounts/domain/account.dart';
@@ -83,6 +84,26 @@ void main() {
     Future<List<int>> left() async => [
       for (final s in await shopping.watchSpaces(day).first) s.balanceMinor,
     ];
+
+    test('a space keeps its name, colour and picture', () async {
+      Future<List<Object?>> saved() async {
+        final s = (await shopping.watchSpaces(day).first)[1];
+        return [s.name, s.color, s.avatar, s.photoName];
+      }
+
+      expect(await saved(), ['Home', null, null, null]);
+      await shopping.updateSpace(
+        home,
+        name: 'Basha',
+        color: 'rose',
+        avatar: 'photo:a.jpg',
+      );
+      expect(await saved(), ['Basha', 'rose', 'photo:a.jpg', 'a.jpg']);
+      expect(await db.photoNames(), {'a.jpg'});
+      await shopping.updateSpace(home, name: 'B', color: null, avatar: 'home');
+      expect(await saved(), ['B', null, 'home', null]);
+      expect(await db.photoNames(), isEmpty);
+    });
 
     test('only Personal is limited to its own money', () async {
       const income = TransactionType.income, expense = TransactionType.expense;

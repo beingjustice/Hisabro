@@ -7,8 +7,8 @@ void main() {
   tearDown(() => L10n.isBangla = false);
 
   for (final (isBangla, contact, date) in [
-    (false, 'Contact', 'Last updated: 23 December 2026'),
-    (true, 'যোগাযোগ', 'সর্বশেষ হালনাগাদ: ২৩ ডিসেম্বর ২০২৬'),
+    (false, 'Contact', 'Last updated: 24 December 2026'),
+    (true, 'যোগাযোগ', 'সর্বশেষ হালনাগাদ: ২৪ ডিসেম্বর ২০২৬'),
   ]) {
     testWidgets('privacy policy reads to the end, Bangla: $isBangla', (
       tester,

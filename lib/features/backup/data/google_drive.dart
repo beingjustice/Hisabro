@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -73,6 +74,7 @@ class DriveStore implements CloudStore {
   final Future<String?> Function() token;
   final Future<void> Function(String token) forget;
 
+  static const _patience = Duration(minutes: 2);
   static const _fields = 'id,name,createdTime,appProperties';
 
   Future<http.Response> _send(
@@ -85,14 +87,19 @@ class DriveStore implements CloudStore {
       final String? access;
       final http.Response response;
       try {
-        access = await token();
+        access = await token().timeout(_patience);
         if (access == null) throw BackupProblem.signIn;
         final request = http.Request(method, url)
           ..headers.addAll({'Authorization': 'Bearer $access', ...headers});
         if (body != null) request.bodyBytes = body;
-        response = await http.Response.fromStream(
-          await _client.send(request).timeout(const Duration(minutes: 2)),
-        );
+        // The answer's content counts too. One that stops half-way would
+        // otherwise keep every later backup waiting.
+        response = await _client
+            .send(request)
+            .then(http.Response.fromStream)
+            .timeout(_patience);
+      } on TimeoutException {
+        throw BackupProblem.offline;
       } on SocketException {
         throw BackupProblem.offline;
       } on http.ClientException {

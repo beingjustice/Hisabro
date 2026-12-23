@@ -17,7 +17,7 @@ class DriftShoppingRepository implements ShoppingRepository {
   Stream<List<ShoppingSpace>> watchSpaces(DateTime now) => _db
       .customSelect(
         '''
-SELECT s.id, s.name, s.is_default,
+SELECT s.id, s.name, s.is_default, s.color, s.avatar,
   COALESCE(SUM(CASE WHEN t.occurred_at >= ? AND t.occurred_at < ?
     THEN t.amount_minor END), 0) AS today,
   COALESCE(SUM(t.amount_minor), 0) AS month,
@@ -47,6 +47,8 @@ GROUP BY s.id ORDER BY s.is_default DESC, s.rowid
               balanceMinor: r.read<int>('balance'),
               todayMinor: r.read<int>('today'),
               monthMinor: r.read<int>('month'),
+              color: r.readNullable<String>('color'),
+              avatar: r.readNullable<String>('avatar'),
             ),
         ],
       );
@@ -58,25 +60,33 @@ GROUP BY s.id ORDER BY s.is_default DESC, s.rowid
   }
 
   @override
-  Future<void> createSpace(String name) => _db
+  Future<void> createSpace(String name, {String? color, String? avatar}) => _db
       .into(_db.shoppingSpaces)
       .insert(
         ShoppingSpacesCompanion.insert(
           id: _uuid.v4(),
           updatedAt: DateTime.now(),
           name: _name(name),
+          color: Value(color),
+          avatar: Value(avatar),
         ),
       );
 
   @override
-  Future<void> renameSpace(String id, String name) =>
-      (_db.update(_db.shoppingSpaces)..where((s) => s.id.equals(id))).write(
-        ShoppingSpacesCompanion(
-          name: Value(_name(name)),
-          updatedAt: Value(DateTime.now()),
-          pendingSync: const Value(true),
-        ),
-      );
+  Future<void> updateSpace(
+    String id, {
+    required String name,
+    required String? color,
+    required String? avatar,
+  }) => (_db.update(_db.shoppingSpaces)..where((s) => s.id.equals(id))).write(
+    ShoppingSpacesCompanion(
+      name: Value(_name(name)),
+      color: Value(color),
+      avatar: Value(avatar),
+      updatedAt: Value(DateTime.now()),
+      pendingSync: const Value(true),
+    ),
+  );
 
   @override
   Future<void> deleteSpace(String id) => _db.transaction(() async {

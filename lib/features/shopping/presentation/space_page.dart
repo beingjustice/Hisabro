@@ -13,8 +13,8 @@ import '../../reports/domain/month_report.dart';
 import '../../transactions/domain/transaction_entry.dart';
 import '../../transactions/presentation/transaction_tile.dart';
 import '../domain/shopping.dart';
-import 'shopping_page.dart';
 import 'space_avatar.dart';
+import 'space_sheet.dart';
 import '../../../core/l10n/l10n.dart';
 
 class SpacePage extends ConsumerStatefulWidget {
@@ -83,27 +83,32 @@ class _SpacePageState extends ConsumerState<SpacePage> {
     final name = space?.name ?? '';
     final isPersonal = space?.isDefault ?? false;
     final provider = spaceMonthProvider((widget.id, _month));
+    void edit() => showAppSheet<void>(context, SpaceSheet(space: space));
     final page = Scaffold(
       appBar: AppBar(
         titleSpacing: 0,
-        title: Row(
-          spacing: Insets.sm,
-          children: [
-            if (space != null) SpaceAvatar(space: space),
-            Expanded(child: Text(name.trName, overflow: TextOverflow.ellipsis)),
-          ],
+        title: InkWell(
+          onTap: space == null ? null : edit,
+          borderRadius: BorderRadius.circular(Corners.control),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: Insets.xs),
+            child: Row(
+              spacing: Insets.sm,
+              children: [
+                if (space != null) SpaceAvatar(space: space),
+                Expanded(
+                  child: Text(name.trName, overflow: TextOverflow.ellipsis),
+                ),
+              ],
+            ),
+          ),
         ),
         actions: [
           PopupMenuButton<VoidCallback>(
             onSelected: (action) => action(),
             itemBuilder: (_) => [
-              PopupMenuItem(
-                value: () => showAppSheet<void>(
-                  context,
-                  SpaceSheet(id: widget.id, name: name),
-                ),
-                child: Text('Rename'.tr),
-              ),
+              if (space != null)
+                PopupMenuItem(value: edit, child: Text('Edit space'.tr)),
               if (space?.isDefault == false)
                 PopupMenuItem(value: _delete, child: Text('Delete'.tr)),
             ],
@@ -156,9 +161,11 @@ class _SpacePageState extends ConsumerState<SpacePage> {
         ),
       ),
     );
-    return isPersonal
-        ? Theme(data: AppTheme.personal(Theme.of(context)), child: page)
-        : page;
+    if (space == null) return page;
+    return Theme(
+      data: AppTheme.tinted(accentOf(space), Theme.of(context).brightness),
+      child: page,
+    );
   }
 
   Widget _content(

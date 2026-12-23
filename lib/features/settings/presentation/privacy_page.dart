@@ -35,7 +35,7 @@ class PrivacyPage extends StatelessWidget {
             const SizedBox(height: Insets.lg),
             Text(
               'Last updated: {date}'.trArgs({
-                'date': formatDate('d MMMM yyyy', DateTime(2026, 12, 23)),
+                'date': formatDate('d MMMM yyyy', DateTime(2026, 12, 24)),
               }),
               style: text.bodySmall,
             ),
@@ -56,8 +56,8 @@ const _english = [
   (
     'What the app keeps',
     'What you enter, such as income, expenses, bazar lists, bills, savings '
-        'and debts, with the names and notes you type. Also the receipt photos '
-        'and alarm sounds you add, and your settings.\n\n'
+        'and debts, with the names and notes you type. Also the receipt photos, '
+        'space pictures and alarm sounds you add, and your settings.\n\n'
         'This is saved in the app\'s private storage. If Google\'s own phone '
         'backup is on in your phone\'s settings, Android may include it there.',
   ),
@@ -89,8 +89,10 @@ const _english = [
     'Phone permissions',
     'Internet is for sign-in, backup and updates. Notifications and alarms are for '
         'your reminders. The camera and photos are used only when you add a '
-        'receipt. For the app lock, your phone checks your fingerprint or '
-        'face, and the app never receives it.',
+        'receipt or a picture for a space. For the app lock, your phone checks '
+        'your fingerprint or face, and the app never receives it. Only a '
+        'scrambled form of your Hisabro PIN is kept, and it is not in the '
+        'Google Drive backup.',
   ),
   (
     'Deleting your data',
@@ -120,8 +122,8 @@ const _bangla = [
   (
     'অ্যাপ যা রাখে',
     'আপনার লেখা আয়, খরচ, বাজারের তালিকা, বিল, সঞ্চয় ও দেনা-পাওনা, সঙ্গে '
-        'আপনার লেখা নাম ও নোট। আপনার দেওয়া রসিদের ছবি, অ্যালার্মের সুর ও '
-        'সেটিংসও থাকে।\n\n'
+        'আপনার লেখা নাম ও নোট। আপনার দেওয়া রসিদ ও স্পেসের ছবি, '
+        'অ্যালার্মের সুর ও সেটিংসও থাকে।\n\n'
         'এগুলো ফোনে অ্যাপের নিজস্ব জায়গায় থাকে। ফোনের সেটিংসে গুগলের ফোন '
         'ব্যাকআপ চালু থাকলে অ্যান্ড্রয়েড সেখানেও এর কপি রাখতে পারে।',
   ),
@@ -151,8 +153,10 @@ const _bangla = [
   (
     'ফোনের অনুমতি',
     'ইন্টারনেট লাগে লগইন, ব্যাকআপ ও আপডেটের জন্য। নোটিফিকেশন ও অ্যালার্ম মনে করিয়ে '
-        'দেওয়ার জন্য। ক্যামেরা ও ছবি শুধু রসিদ যোগ করার সময় ব্যবহার হয়। অ্যাপ '
-        'লকের আঙুলের ছাপ বা মুখ যাচাই করে আপনার ফোন, অ্যাপ তা পায় না।',
+        'দেওয়ার জন্য। ক্যামেরা ও ছবি শুধু রসিদ বা স্পেসের ছবি যোগ করার সময় '
+        'ব্যবহার হয়। অ্যাপ লকের আঙুলের ছাপ বা মুখ যাচাই করে আপনার ফোন, অ্যাপ '
+        'তা পায় না। Hisabro-র পিন সরাসরি রাখা হয় না, আর তা ড্রাইভের ব্যাকআপেও '
+        'যায় না।',
   ),
   (
     'তথ্য মুছে ফেলা',

@@ -79,6 +79,10 @@ class ShoppingSpaces extends Table with SyncedTable {
 
   /// True for the one space that always exists.
   BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
+
+  /// What the user chose to tell spaces apart, see [ShoppingSpace].
+  TextColumn get color => text().nullable()();
+  TextColumn get avatar => text().nullable()();
 }
 
 /// One day's shopping in a space, optionally recorded as an expense.
@@ -145,7 +149,7 @@ class AppDatabase extends _$AppDatabase {
   /// 6 changed no table. It added [TransactionType.returned], which older
   /// versions of the app cannot read from a backup.
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -169,6 +173,11 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 4) {
         await m.addColumn(transactions, transactions.receiptName);
+      }
+      // Before the step to 5, which writes to the table as it is now.
+      if (from >= 3 && from < 7) {
+        await m.addColumn(shoppingSpaces, shoppingSpaces.color);
+        await m.addColumn(shoppingSpaces, shoppingSpaces.avatar);
       }
       if (from < 5) {
         // A database older than 3 got the current table just above.

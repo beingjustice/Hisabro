@@ -1986,6 +1986,24 @@ class $ShoppingSpacesTable extends ShoppingSpaces
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _colorMeta = const VerificationMeta('color');
+  @override
+  late final GeneratedColumn<String> color = GeneratedColumn<String>(
+    'color',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _avatarMeta = const VerificationMeta('avatar');
+  @override
+  late final GeneratedColumn<String> avatar = GeneratedColumn<String>(
+    'avatar',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1994,6 +2012,8 @@ class $ShoppingSpacesTable extends ShoppingSpaces
     pendingSync,
     name,
     isDefault,
+    color,
+    avatar,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2049,6 +2069,18 @@ class $ShoppingSpacesTable extends ShoppingSpaces
         isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta),
       );
     }
+    if (data.containsKey('color')) {
+      context.handle(
+        _colorMeta,
+        color.isAcceptableOrUnknown(data['color']!, _colorMeta),
+      );
+    }
+    if (data.containsKey('avatar')) {
+      context.handle(
+        _avatarMeta,
+        avatar.isAcceptableOrUnknown(data['avatar']!, _avatarMeta),
+      );
+    }
     return context;
   }
 
@@ -2082,6 +2114,14 @@ class $ShoppingSpacesTable extends ShoppingSpaces
         DriftSqlType.bool,
         data['${effectivePrefix}is_default'],
       )!,
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color'],
+      ),
+      avatar: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}avatar'],
+      ),
     );
   }
 
@@ -2101,6 +2141,10 @@ class ShoppingSpaceRow extends DataClass
 
   /// True for the one space that always exists.
   final bool isDefault;
+
+  /// What the user chose to tell spaces apart, see [ShoppingSpace].
+  final String? color;
+  final String? avatar;
   const ShoppingSpaceRow({
     required this.id,
     required this.updatedAt,
@@ -2108,6 +2152,8 @@ class ShoppingSpaceRow extends DataClass
     required this.pendingSync,
     required this.name,
     required this.isDefault,
+    this.color,
+    this.avatar,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2120,6 +2166,12 @@ class ShoppingSpaceRow extends DataClass
     map['pending_sync'] = Variable<bool>(pendingSync);
     map['name'] = Variable<String>(name);
     map['is_default'] = Variable<bool>(isDefault);
+    if (!nullToAbsent || color != null) {
+      map['color'] = Variable<String>(color);
+    }
+    if (!nullToAbsent || avatar != null) {
+      map['avatar'] = Variable<String>(avatar);
+    }
     return map;
   }
 
@@ -2133,6 +2185,12 @@ class ShoppingSpaceRow extends DataClass
       pendingSync: Value(pendingSync),
       name: Value(name),
       isDefault: Value(isDefault),
+      color: color == null && nullToAbsent
+          ? const Value.absent()
+          : Value(color),
+      avatar: avatar == null && nullToAbsent
+          ? const Value.absent()
+          : Value(avatar),
     );
   }
 
@@ -2148,6 +2206,8 @@ class ShoppingSpaceRow extends DataClass
       pendingSync: serializer.fromJson<bool>(json['pendingSync']),
       name: serializer.fromJson<String>(json['name']),
       isDefault: serializer.fromJson<bool>(json['isDefault']),
+      color: serializer.fromJson<String?>(json['color']),
+      avatar: serializer.fromJson<String?>(json['avatar']),
     );
   }
   @override
@@ -2160,6 +2220,8 @@ class ShoppingSpaceRow extends DataClass
       'pendingSync': serializer.toJson<bool>(pendingSync),
       'name': serializer.toJson<String>(name),
       'isDefault': serializer.toJson<bool>(isDefault),
+      'color': serializer.toJson<String?>(color),
+      'avatar': serializer.toJson<String?>(avatar),
     };
   }
 
@@ -2170,6 +2232,8 @@ class ShoppingSpaceRow extends DataClass
     bool? pendingSync,
     String? name,
     bool? isDefault,
+    Value<String?> color = const Value.absent(),
+    Value<String?> avatar = const Value.absent(),
   }) => ShoppingSpaceRow(
     id: id ?? this.id,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -2177,6 +2241,8 @@ class ShoppingSpaceRow extends DataClass
     pendingSync: pendingSync ?? this.pendingSync,
     name: name ?? this.name,
     isDefault: isDefault ?? this.isDefault,
+    color: color.present ? color.value : this.color,
+    avatar: avatar.present ? avatar.value : this.avatar,
   );
   ShoppingSpaceRow copyWithCompanion(ShoppingSpacesCompanion data) {
     return ShoppingSpaceRow(
@@ -2188,6 +2254,8 @@ class ShoppingSpaceRow extends DataClass
           : this.pendingSync,
       name: data.name.present ? data.name.value : this.name,
       isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
+      color: data.color.present ? data.color.value : this.color,
+      avatar: data.avatar.present ? data.avatar.value : this.avatar,
     );
   }
 
@@ -2199,14 +2267,24 @@ class ShoppingSpaceRow extends DataClass
           ..write('deletedAt: $deletedAt, ')
           ..write('pendingSync: $pendingSync, ')
           ..write('name: $name, ')
-          ..write('isDefault: $isDefault')
+          ..write('isDefault: $isDefault, ')
+          ..write('color: $color, ')
+          ..write('avatar: $avatar')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, updatedAt, deletedAt, pendingSync, name, isDefault);
+  int get hashCode => Object.hash(
+    id,
+    updatedAt,
+    deletedAt,
+    pendingSync,
+    name,
+    isDefault,
+    color,
+    avatar,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2216,7 +2294,9 @@ class ShoppingSpaceRow extends DataClass
           other.deletedAt == this.deletedAt &&
           other.pendingSync == this.pendingSync &&
           other.name == this.name &&
-          other.isDefault == this.isDefault);
+          other.isDefault == this.isDefault &&
+          other.color == this.color &&
+          other.avatar == this.avatar);
 }
 
 class ShoppingSpacesCompanion extends UpdateCompanion<ShoppingSpaceRow> {
@@ -2226,6 +2306,8 @@ class ShoppingSpacesCompanion extends UpdateCompanion<ShoppingSpaceRow> {
   final Value<bool> pendingSync;
   final Value<String> name;
   final Value<bool> isDefault;
+  final Value<String?> color;
+  final Value<String?> avatar;
   final Value<int> rowid;
   const ShoppingSpacesCompanion({
     this.id = const Value.absent(),
@@ -2234,6 +2316,8 @@ class ShoppingSpacesCompanion extends UpdateCompanion<ShoppingSpaceRow> {
     this.pendingSync = const Value.absent(),
     this.name = const Value.absent(),
     this.isDefault = const Value.absent(),
+    this.color = const Value.absent(),
+    this.avatar = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ShoppingSpacesCompanion.insert({
@@ -2243,6 +2327,8 @@ class ShoppingSpacesCompanion extends UpdateCompanion<ShoppingSpaceRow> {
     this.pendingSync = const Value.absent(),
     required String name,
     this.isDefault = const Value.absent(),
+    this.color = const Value.absent(),
+    this.avatar = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        updatedAt = Value(updatedAt),
@@ -2254,6 +2340,8 @@ class ShoppingSpacesCompanion extends UpdateCompanion<ShoppingSpaceRow> {
     Expression<bool>? pendingSync,
     Expression<String>? name,
     Expression<bool>? isDefault,
+    Expression<String>? color,
+    Expression<String>? avatar,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2263,6 +2351,8 @@ class ShoppingSpacesCompanion extends UpdateCompanion<ShoppingSpaceRow> {
       if (pendingSync != null) 'pending_sync': pendingSync,
       if (name != null) 'name': name,
       if (isDefault != null) 'is_default': isDefault,
+      if (color != null) 'color': color,
+      if (avatar != null) 'avatar': avatar,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2274,6 +2364,8 @@ class ShoppingSpacesCompanion extends UpdateCompanion<ShoppingSpaceRow> {
     Value<bool>? pendingSync,
     Value<String>? name,
     Value<bool>? isDefault,
+    Value<String?>? color,
+    Value<String?>? avatar,
     Value<int>? rowid,
   }) {
     return ShoppingSpacesCompanion(
@@ -2283,6 +2375,8 @@ class ShoppingSpacesCompanion extends UpdateCompanion<ShoppingSpaceRow> {
       pendingSync: pendingSync ?? this.pendingSync,
       name: name ?? this.name,
       isDefault: isDefault ?? this.isDefault,
+      color: color ?? this.color,
+      avatar: avatar ?? this.avatar,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2308,6 +2402,12 @@ class ShoppingSpacesCompanion extends UpdateCompanion<ShoppingSpaceRow> {
     if (isDefault.present) {
       map['is_default'] = Variable<bool>(isDefault.value);
     }
+    if (color.present) {
+      map['color'] = Variable<String>(color.value);
+    }
+    if (avatar.present) {
+      map['avatar'] = Variable<String>(avatar.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2323,6 +2423,8 @@ class ShoppingSpacesCompanion extends UpdateCompanion<ShoppingSpaceRow> {
           ..write('pendingSync: $pendingSync, ')
           ..write('name: $name, ')
           ..write('isDefault: $isDefault, ')
+          ..write('color: $color, ')
+          ..write('avatar: $avatar, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7387,6 +7489,8 @@ typedef $$ShoppingSpacesTableCreateCompanionBuilder =
       Value<bool> pendingSync,
       required String name,
       Value<bool> isDefault,
+      Value<String?> color,
+      Value<String?> avatar,
       Value<int> rowid,
     });
 typedef $$ShoppingSpacesTableUpdateCompanionBuilder =
@@ -7397,6 +7501,8 @@ typedef $$ShoppingSpacesTableUpdateCompanionBuilder =
       Value<bool> pendingSync,
       Value<String> name,
       Value<bool> isDefault,
+      Value<String?> color,
+      Value<String?> avatar,
       Value<int> rowid,
     });
 
@@ -7482,6 +7588,16 @@ class $$ShoppingSpacesTableFilterComposer
 
   ColumnFilters<bool> get isDefault => $composableBuilder(
     column: $table.isDefault,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get avatar => $composableBuilder(
+    column: $table.avatar,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7574,6 +7690,16 @@ class $$ShoppingSpacesTableOrderingComposer
     column: $table.isDefault,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get avatar => $composableBuilder(
+    column: $table.avatar,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ShoppingSpacesTableAnnotationComposer
@@ -7604,6 +7730,12 @@ class $$ShoppingSpacesTableAnnotationComposer
 
   GeneratedColumn<bool> get isDefault =>
       $composableBuilder(column: $table.isDefault, builder: (column) => column);
+
+  GeneratedColumn<String> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => column);
+
+  GeneratedColumn<String> get avatar =>
+      $composableBuilder(column: $table.avatar, builder: (column) => column);
 
   Expression<T> transactionsRefs<T extends Object>(
     Expression<T> Function($$TransactionsTableAnnotationComposer a) f,
@@ -7695,6 +7827,8 @@ class $$ShoppingSpacesTableTableManager
                 Value<bool> pendingSync = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<bool> isDefault = const Value.absent(),
+                Value<String?> color = const Value.absent(),
+                Value<String?> avatar = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ShoppingSpacesCompanion(
                 id: id,
@@ -7703,6 +7837,8 @@ class $$ShoppingSpacesTableTableManager
                 pendingSync: pendingSync,
                 name: name,
                 isDefault: isDefault,
+                color: color,
+                avatar: avatar,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7713,6 +7849,8 @@ class $$ShoppingSpacesTableTableManager
                 Value<bool> pendingSync = const Value.absent(),
                 required String name,
                 Value<bool> isDefault = const Value.absent(),
+                Value<String?> color = const Value.absent(),
+                Value<String?> avatar = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ShoppingSpacesCompanion.insert(
                 id: id,
@@ -7721,6 +7859,8 @@ class $$ShoppingSpacesTableTableManager
                 pendingSync: pendingSync,
                 name: name,
                 isDefault: isDefault,
+                color: color,
+                avatar: avatar,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

@@ -200,10 +200,53 @@ const bangla = {
   'Unlock your money records': 'আপনার হিসাব খুলুন',
   'Hisabro is locked': 'Hisabro লক করা আছে',
   'Unlock': 'খুলুন',
-  'Set a fingerprint or PIN on your phone first.':
-      'আগে আপনার ফোনে ফিঙ্গারপ্রিন্ট বা পিন চালু করুন।',
   'App lock': 'অ্যাপ লক',
-  'Ask for fingerprint, face or PIN': 'ফিঙ্গারপ্রিন্ট, ফেস বা পিন চাইবে',
+  'PIN': 'পিন',
+  'Fingerprint': 'ফিঙ্গারপ্রিন্ট',
+  'Face': 'ফেস',
+  'Fingerprint or face': 'ফিঙ্গারপ্রিন্ট বা ফেস',
+  'Choose how Hisabro opens. You can turn on more than one.':
+      'Hisabro কীভাবে খুলবে তা বাছুন। একাধিকও চালু রাখা যায়।',
+  '4 digits, only for Hisabro': '৪ সংখ্যা, শুধু Hisabro-র জন্য',
+  'Change PIN': 'পিন বদলান',
+  'The fingerprint saved on your phone': 'ফোনে সেভ করা আঙুলের ছাপ',
+  'This phone has no fingerprint sensor': 'এই ফোনে ফিঙ্গারপ্রিন্ট সেন্সর নেই',
+  'The face saved on your phone': 'ফোনে সেভ করা চেহারা',
+  'This phone does not let apps use face unlock':
+      'এই ফোন অন্য অ্যাপকে ফেস আনলক ব্যবহার করতে দেয় না',
+  'First add your face in your phone’s settings.':
+      'আগে ফোনের সেটিংসে আপনার ফেস যোগ করুন।',
+  'First add a fingerprint in your phone’s settings.':
+      'আগে ফোনের সেটিংসে ফিঙ্গারপ্রিন্ট যোগ করুন।',
+  'If your phone does not recognise you, your Hisabro PIN '
+          'opens the app.':
+      'ফোন আপনাকে চিনতে না পারলে Hisabro-র পিন দিয়ে খুলবে।',
+  'If your phone does not recognise you, your phone’s own PIN '
+          'or pattern opens the app.':
+      'ফোন আপনাকে চিনতে না পারলে ফোনের নিজের পিন বা প্যাটার্ন দিয়ে খুলবে।',
+  'Your phone decides whether it asks for your fingerprint or your '
+          'face first.':
+      'আগে ফিঙ্গারপ্রিন্ট না ফেস চাইবে, তা আপনার ফোন ঠিক করে।',
+  'Turn on the app lock': 'অ্যাপ লক চালু করুন',
+  'Turn off the app lock': 'অ্যাপ লক বন্ধ করুন',
+  'Choose a PIN': 'একটি পিন বাছুন',
+  'Enter the PIN again': 'পিনটি আবার দিন',
+  'The two PINs were not the same. Start again.':
+      'দুইবারের পিন মেলেনি। আবার শুরু করুন।',
+  'Enter your PIN': 'আপনার পিন দিন',
+  'Enter your current PIN': 'এখনকার পিন দিন',
+  'Wrong PIN. Try again.': 'পিন ভুল। আবার দিন।',
+  'Too many wrong tries. Wait {seconds} seconds.':
+      'অনেকবার ভুল হয়েছে। {seconds} সেকেন্ড অপেক্ষা করুন।',
+  'Too many wrong tries. Wait {minutes} minutes.':
+      'অনেকবার ভুল হয়েছে। {minutes} মিনিট অপেক্ষা করুন।',
+  'Forgot PIN?': 'পিন ভুলে গেছেন?',
+  'Use your phone’s lock to remove the Hisabro PIN':
+      'Hisabro-র পিন মুছতে ফোনের লক খুলুন',
+  'Your phone has no screen lock to check. If you are signed in with '
+          'Google, install Hisabro again and sign in to get your '
+          'data back.':
+      'আপনার ফোনে কোনো স্ক্রিন লক নেই। আগে Google দিয়ে সাইন ইন করা থাকলে Hisabro আবার ইনস্টল করে সাইন ইন করুন, আপনার তথ্য ফিরে পাবেন।',
 
   // Receipts
   'Take a photo': 'ছবি তুলুন',
@@ -278,7 +321,11 @@ const bangla = {
   'Save item': 'সেভ করুন',
   'Remove item': 'জিনিসটি সরান',
   'New space': 'নতুন স্পেস',
-  'Rename space': 'স্পেসের নাম বদলান',
+  'Edit space': 'স্পেস বদলান',
+  'Picture': 'ছবি',
+  'Your own photo': 'নিজের ছবি',
+  'First letter': 'প্রথম অক্ষর',
+  'Colour': 'রং',
   'Spent this month {amount}': 'এই মাসে খরচ {amount}',
   'Left in this space': 'এই স্পেসে বাকি আছে',
   'Add income before you spend from this space.':
@@ -302,7 +349,6 @@ const bangla = {
   'Its bazar lists are removed. Its income, expenses and remaining '
           'money move to Personal.':
       'এর বাজারের তালিকা মুছে যাবে। আয়, খরচ আর বাকি টাকা "ব্যক্তিগত" তে চলে যাবে।',
-  'Rename': 'নাম বদলান',
   'Add entry': 'আয়-খরচ লিখুন',
   'Edit entry': 'হিসাব বদলান',
   'Entry deleted': 'হিসাব মোছা হয়েছে',

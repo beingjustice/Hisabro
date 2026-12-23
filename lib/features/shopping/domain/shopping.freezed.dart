@@ -17,7 +17,10 @@ mixin _$ShoppingSpace {
 
  String get id; String get name; bool get isDefault;/// Money left to spend. Negative when more was spent than came in.
  int get balanceMinor;/// Spending, bazar included.
- int get todayMinor; int get monthMinor;
+ int get todayMinor; int get monthMinor;/// The name of an accent colour. Null for the usual one.
+ String? get color;/// The key of a picture, or [photoPrefix] and a file name. Null for the
+/// usual one.
+ String? get avatar;
 /// Create a copy of ShoppingSpace
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,20 +32,20 @@ $ShoppingSpaceCopyWith<ShoppingSpace> get copyWith => _$ShoppingSpaceCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as ShoppingSpace;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShoppingSpace&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.isDefault, _this.isDefault) || other.isDefault == _this.isDefault)&&(identical(other.balanceMinor, _this.balanceMinor) || other.balanceMinor == _this.balanceMinor)&&(identical(other.todayMinor, _this.todayMinor) || other.todayMinor == _this.todayMinor)&&(identical(other.monthMinor, _this.monthMinor) || other.monthMinor == _this.monthMinor));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShoppingSpace&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.isDefault, _this.isDefault) || other.isDefault == _this.isDefault)&&(identical(other.balanceMinor, _this.balanceMinor) || other.balanceMinor == _this.balanceMinor)&&(identical(other.todayMinor, _this.todayMinor) || other.todayMinor == _this.todayMinor)&&(identical(other.monthMinor, _this.monthMinor) || other.monthMinor == _this.monthMinor)&&(identical(other.color, _this.color) || other.color == _this.color)&&(identical(other.avatar, _this.avatar) || other.avatar == _this.avatar));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ShoppingSpace;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.isDefault,_this.balanceMinor,_this.todayMinor,_this.monthMinor);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.isDefault,_this.balanceMinor,_this.todayMinor,_this.monthMinor,_this.color,_this.avatar);
 }
 
 @override
 String toString() {
   final _this = this as ShoppingSpace;
-  return 'ShoppingSpace(id: ${_this.id}, name: ${_this.name}, isDefault: ${_this.isDefault}, balanceMinor: ${_this.balanceMinor}, todayMinor: ${_this.todayMinor}, monthMinor: ${_this.monthMinor})';
+  return 'ShoppingSpace(id: ${_this.id}, name: ${_this.name}, isDefault: ${_this.isDefault}, balanceMinor: ${_this.balanceMinor}, todayMinor: ${_this.todayMinor}, monthMinor: ${_this.monthMinor}, color: ${_this.color}, avatar: ${_this.avatar})';
 }
 
 
@@ -53,7 +56,7 @@ abstract mixin class $ShoppingSpaceCopyWith<$Res>  {
   factory $ShoppingSpaceCopyWith(ShoppingSpace value, $Res Function(ShoppingSpace) _then) = _$ShoppingSpaceCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, bool isDefault, int balanceMinor, int todayMinor, int monthMinor
+ String id, String name, bool isDefault, int balanceMinor, int todayMinor, int monthMinor, String? color, String? avatar
 });
 
 
@@ -70,7 +73,7 @@ class _$ShoppingSpaceCopyWithImpl<$Res>
 
 /// Create a copy of ShoppingSpace
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? isDefault = null,Object? balanceMinor = null,Object? todayMinor = null,Object? monthMinor = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? isDefault = null,Object? balanceMinor = null,Object? todayMinor = null,Object? monthMinor = null,Object? color = freezed,Object? avatar = freezed,}) {
   return _then(ShoppingSpace(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -78,7 +81,9 @@ as String,isDefault: null == isDefault ? _self.isDefault : isDefault // ignore: 
 as bool,balanceMinor: null == balanceMinor ? _self.balanceMinor : balanceMinor // ignore: cast_nullable_to_non_nullable
 as int,todayMinor: null == todayMinor ? _self.todayMinor : todayMinor // ignore: cast_nullable_to_non_nullable
 as int,monthMinor: null == monthMinor ? _self.monthMinor : monthMinor // ignore: cast_nullable_to_non_nullable
-as int,
+as int,color: freezed == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
+as String?,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -163,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  bool isDefault,  int balanceMinor,  int todayMinor,  int monthMinor)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  bool isDefault,  int balanceMinor,  int todayMinor,  int monthMinor,  String? color,  String? avatar)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ShoppingSpace() when $default != null:
-return $default(_that.id,_that.name,_that.isDefault,_that.balanceMinor,_that.todayMinor,_that.monthMinor);case _:
+return $default(_that.id,_that.name,_that.isDefault,_that.balanceMinor,_that.todayMinor,_that.monthMinor,_that.color,_that.avatar);case _:
   return orElse();
 
 }
@@ -184,10 +189,10 @@ return $default(_that.id,_that.name,_that.isDefault,_that.balanceMinor,_that.tod
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  bool isDefault,  int balanceMinor,  int todayMinor,  int monthMinor)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  bool isDefault,  int balanceMinor,  int todayMinor,  int monthMinor,  String? color,  String? avatar)  $default,) {final _that = this;
 switch (_that) {
 case _ShoppingSpace():
-return $default(_that.id,_that.name,_that.isDefault,_that.balanceMinor,_that.todayMinor,_that.monthMinor);case _:
+return $default(_that.id,_that.name,_that.isDefault,_that.balanceMinor,_that.todayMinor,_that.monthMinor,_that.color,_that.avatar);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -204,10 +209,10 @@ return $default(_that.id,_that.name,_that.isDefault,_that.balanceMinor,_that.tod
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  bool isDefault,  int balanceMinor,  int todayMinor,  int monthMinor)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  bool isDefault,  int balanceMinor,  int todayMinor,  int monthMinor,  String? color,  String? avatar)?  $default,) {final _that = this;
 switch (_that) {
 case _ShoppingSpace() when $default != null:
-return $default(_that.id,_that.name,_that.isDefault,_that.balanceMinor,_that.todayMinor,_that.monthMinor);case _:
+return $default(_that.id,_that.name,_that.isDefault,_that.balanceMinor,_that.todayMinor,_that.monthMinor,_that.color,_that.avatar);case _:
   return null;
 
 }
@@ -218,8 +223,8 @@ return $default(_that.id,_that.name,_that.isDefault,_that.balanceMinor,_that.tod
 /// @nodoc
 
 
-class _ShoppingSpace implements ShoppingSpace {
-  const _ShoppingSpace({required this.id, required this.name, required this.isDefault, required this.balanceMinor, required this.todayMinor, required this.monthMinor});
+class _ShoppingSpace extends ShoppingSpace {
+  const _ShoppingSpace({required this.id, required this.name, required this.isDefault, required this.balanceMinor, required this.todayMinor, required this.monthMinor, this.color, this.avatar}): super._();
   
 
 @override final  String id;
@@ -230,6 +235,11 @@ class _ShoppingSpace implements ShoppingSpace {
 /// Spending, bazar included.
 @override final  int todayMinor;
 @override final  int monthMinor;
+/// The name of an accent colour. Null for the usual one.
+@override final  String? color;
+/// The key of a picture, or [photoPrefix] and a file name. Null for the
+/// usual one.
+@override final  String? avatar;
 
 /// Create a copy of ShoppingSpace
 /// with the given fields replaced by the non-null parameter values.
@@ -241,18 +251,18 @@ _$ShoppingSpaceCopyWith<_ShoppingSpace> get copyWith => __$ShoppingSpaceCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShoppingSpace&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.isDefault, isDefault) || other.isDefault == isDefault)&&(identical(other.balanceMinor, balanceMinor) || other.balanceMinor == balanceMinor)&&(identical(other.todayMinor, todayMinor) || other.todayMinor == todayMinor)&&(identical(other.monthMinor, monthMinor) || other.monthMinor == monthMinor));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShoppingSpace&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.isDefault, isDefault) || other.isDefault == isDefault)&&(identical(other.balanceMinor, balanceMinor) || other.balanceMinor == balanceMinor)&&(identical(other.todayMinor, todayMinor) || other.todayMinor == todayMinor)&&(identical(other.monthMinor, monthMinor) || other.monthMinor == monthMinor)&&(identical(other.color, color) || other.color == color)&&(identical(other.avatar, avatar) || other.avatar == avatar));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,isDefault,balanceMinor,todayMinor,monthMinor);
+    return Object.hash(runtimeType,id,name,isDefault,balanceMinor,todayMinor,monthMinor,color,avatar);
 }
 
 @override
 String toString() {
-    return 'ShoppingSpace(id: $id, name: $name, isDefault: $isDefault, balanceMinor: $balanceMinor, todayMinor: $todayMinor, monthMinor: $monthMinor)';
+    return 'ShoppingSpace(id: $id, name: $name, isDefault: $isDefault, balanceMinor: $balanceMinor, todayMinor: $todayMinor, monthMinor: $monthMinor, color: $color, avatar: $avatar)';
 }
 
 
@@ -263,7 +273,7 @@ abstract mixin class _$ShoppingSpaceCopyWith<$Res> implements $ShoppingSpaceCopy
   factory _$ShoppingSpaceCopyWith(_ShoppingSpace value, $Res Function(_ShoppingSpace) _then) = __$ShoppingSpaceCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, bool isDefault, int balanceMinor, int todayMinor, int monthMinor
+ String id, String name, bool isDefault, int balanceMinor, int todayMinor, int monthMinor, String? color, String? avatar
 });
 
 
@@ -280,7 +290,7 @@ class __$ShoppingSpaceCopyWithImpl<$Res>
 
 /// Create a copy of ShoppingSpace
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? isDefault = null,Object? balanceMinor = null,Object? todayMinor = null,Object? monthMinor = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? isDefault = null,Object? balanceMinor = null,Object? todayMinor = null,Object? monthMinor = null,Object? color = freezed,Object? avatar = freezed,}) {
   return _then(_ShoppingSpace(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -288,7 +298,9 @@ as String,isDefault: null == isDefault ? _self.isDefault : isDefault // ignore: 
 as bool,balanceMinor: null == balanceMinor ? _self.balanceMinor : balanceMinor // ignore: cast_nullable_to_non_nullable
 as int,todayMinor: null == todayMinor ? _self.todayMinor : todayMinor // ignore: cast_nullable_to_non_nullable
 as int,monthMinor: null == monthMinor ? _self.monthMinor : monthMinor // ignore: cast_nullable_to_non_nullable
-as int,
+as int,color: freezed == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
+as String?,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

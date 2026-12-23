@@ -207,6 +207,8 @@ UPDATE transactions SET note = 'Bazar · Basha';
 ALTER TABLE transactions DROP COLUMN space_id;
 DELETE FROM shopping_spaces WHERE is_default = 1;
 ALTER TABLE shopping_spaces DROP COLUMN is_default;
+ALTER TABLE shopping_spaces DROP COLUMN color;
+ALTER TABLE shopping_spaces DROP COLUMN avatar;
 PRAGMA user_version = 4;
 ''');
     raw.close();
@@ -225,5 +227,34 @@ PRAGMA user_version = 4;
       [('Bazar', 'Basha', 4500), ('Bazar', 'Basha', 1500)],
     );
     expect(entries.every((e) => e.shoppingListId != null), isTrue);
+  });
+
+  test('upgrading from version 6 keeps the spaces', () async {
+    final folder = Directory.systemTemp.createTempSync('hisabro');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final file = File('${folder.path}/old.sqlite');
+    final old = AppDatabase(NativeDatabase(file));
+    await DriftShoppingRepository(old).createSpace('Basha');
+    await old.close();
+    final raw = sqlite3.open(file.path);
+    raw.execute('''
+ALTER TABLE shopping_spaces DROP COLUMN color;
+ALTER TABLE shopping_spaces DROP COLUMN avatar;
+PRAGMA user_version = 6;
+''');
+    raw.close();
+
+    final db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    final shopping = DriftShoppingRepository(db);
+    final basha = (await shopping.watchSpaces(day).first).last;
+    expect((basha.name, basha.color, basha.avatar), ('Basha', null, null));
+    await shopping.updateSpace(
+      basha.id,
+      name: 'Basha',
+      color: 'teal',
+      avatar: 'home',
+    );
+    expect((await shopping.watchSpaces(day).first).last.color, 'teal');
   });
 }

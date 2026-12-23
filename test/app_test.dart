@@ -306,7 +306,7 @@ void main() {
       await tap(find.text('Spaces'));
       await tap(find.text('Personal'));
       await tap(find.byType(PopupMenuButton<VoidCallback>));
-      expect(find.text('Rename'), findsOneWidget);
+      expect(find.text('Edit space'), findsOneWidget);
       expect(find.text('Delete'), findsNothing);
       await tester.tapAt(const Offset(10, 400));
       await tester.pumpAndSettle();
