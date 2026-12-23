@@ -1,17 +1,99 @@
-# hisabro
+<p align="center">
+  <img src="docs/images/icon.png" width="96" alt="Hisabro icon">
+</p>
 
-Personal and family finance manager
+<h1 align="center">Hisabro</h1>
 
-## Getting Started
+<p align="center">
+  Personal and family money tracker for Android, in English and Bangla.<br>
+  Your data stays on your phone and in your own Google Drive.
+</p>
 
-This project is a starting point for a Flutter application.
+<p align="center">
+  <a href="https://github.com/beingjustice/Hisabro/releases/latest"><b>Download</b></a> ·
+  <a href="https://beingjustice.github.io/Hisabro/">Website</a> ·
+  <a href="https://beingjustice.github.io/Hisabro/privacy.html">Privacy policy</a>
+</p>
 
-A few resources to get you started if this is your first Flutter project:
+<p align="center">
+  <a href="https://github.com/beingjustice/Hisabro/actions/workflows/release.yml"><img src="https://github.com/beingjustice/Hisabro/actions/workflows/release.yml/badge.svg" alt="Release status"></a>
+</p>
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+| Home | A space | Bazar list | Report |
+| --- | --- | --- | --- |
+| <img src="docs/images/home.png" width="200" alt="Home with the balance, bills due and this month's totals"> | <img src="docs/images/space.png" width="200" alt="The Basha space with its own money and bazar lists"> | <img src="docs/images/bazar.png" width="200" alt="A bazar list with prices and a total"> | <img src="docs/images/report.png" width="200" alt="Monthly report with charts and PDF and Excel buttons"> |
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+| Dark | বাংলা |
+| --- | --- |
+| <img src="docs/images/home-dark.png" width="200" alt="Home in dark mode"> | <img src="docs/images/home-bangla.png" width="200" alt="Home in Bangla"> |
+
+## Features
+
+- **Spaces:** keep Personal, Home and Office apart, each with its own money. A
+  space cannot spend more than it has.
+- **Bazar lists:** write what to buy, add prices, and the total becomes an
+  expense by itself.
+- **Planning:** monthly budgets, repeating bills, savings goals, and money you
+  lent or borrowed.
+- **Reports:** charts by month, category and space, exported as PDF or Excel.
+- **Alarms:** your own times, days, ringtone and snooze.
+- **Backup:** sign in with Google, and a new phone gets everything back.
+- **App lock:** fingerprint, face or PIN.
+- Works without internet, in light and dark.
+
+## Install
+
+1. On your Android phone, download `hisabro.apk` from the
+   [latest release](https://github.com/beingjustice/Hisabro/releases/latest).
+2. Open the file and allow the installation when Android asks.
+
+After that, the app itself offers new versions. Google sign-in is open only to
+test users for now. Everything else works without it.
+
+## Privacy
+
+There is no Hisabro server, no ads and no analytics. A backup is encrypted on
+the phone and goes to a hidden folder in the user's own Google Drive. The app
+cannot see any other file there. The key is kept in the same folder, so whoever
+can use that Google account can restore the backup.
+
+## Development
+
+You need Flutter 3.50 and the Android SDK.
+
+```sh
+flutter pub get
+flutter run
+```
+
+Before a push:
+
+```sh
+flutter analyze
+flutter test
+```
+
+Built with Flutter, Riverpod, GoRouter, Freezed and Drift (SQLite). The code is
+grouped by feature:
+
+| Folder | What is in it |
+| --- | --- |
+| `lib/app` | App start, routes and shared providers |
+| `lib/core` | Database, money, language, theme, notifications, shared widgets |
+| `lib/features` | One folder per feature, such as `shopping`, `bills` or `backup` |
+| `tool/screens_test.dart` | Draws the main screens to image files |
+| `site` | The website |
+
+A push to `main` that changes the app is tested, signed and published as a new
+release.
+
+More detail: [roadmap and decisions](docs/PLAN.md) ·
+[backup](docs/BACKUP_PLAN.md) · [Google setup](docs/GOOGLE_SETUP.md) ·
+[releases](docs/RELEASE.md)
+
+## বাংলায়
+
+Hisabro দিয়ে ব্যক্তিগত ও পরিবারের আয়-খরচ, বাজারের তালিকা, বিল, সঞ্চয় ও
+দেনা-পাওনার হিসাব রাখা যায়। ইন্টারনেট ছাড়াই চলে। Google দিয়ে লগইন করলে
+আপনার নিজের Google Drive-এ ব্যাকআপ থাকে, তাই ফোন বদলালেও হিসাব ফিরে আসে।
+আপনার হিসাব আমরা দেখতে পাই না।

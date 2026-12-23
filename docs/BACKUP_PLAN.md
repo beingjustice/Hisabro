@@ -1,7 +1,7 @@
 # Backup plan (23 Dec 2026)
 
 Built: Gmail login in Settings and automatic Drive backup (`lib/features/backup`).
-It waits for the Google project in `GOOGLE_SETUP.md`. Not built: the backup file
+The Google project is described in `GOOGLE_SETUP.md`. Not built: the backup file
 on the phone, the "Clear data" page, backup password, Delete all my data.
 
 How the built part differs from the plan below:

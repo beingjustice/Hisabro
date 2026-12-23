@@ -7,7 +7,7 @@ Every phase ends with a working app installed on a phone.
 | 1. Core (done) | Accounts, income, expense, transfer, dashboard, themes | - |
 | 2. Planning money (done) | Lend and borrow with repayments and due dates; monthly category budgets | - |
 | 3. Household (done) | Bazar spaces with dated shopping lists, recurring bills with reminders, savings goals | - |
-| 4a. Backup (built, waits for Google setup) | Gmail login, automatic backup in the user's own Drive: `BACKUP_PLAN.md`, `GOOGLE_SETUP.md` | A Google Cloud project |
+| 4a. Backup (done) | Gmail login, automatic backup in the user's own Drive: `BACKUP_PLAN.md`, `GOOGLE_SETUP.md` | - |
 | 4b. Family | Sharing spaces with family, end-to-end encrypted | A small server |
 | 5. Reports and safety (done before 4) | Charts, PDF and Excel export, receipt photos, fingerprint lock | - |
 | 6. Release | App icon, Bangla language, release signing, Play Store build | Play Console account |
