@@ -1,7 +1,7 @@
 :root{--bg:#f6f7f8;--card:#fff;--ink:#1c1e21;--soft:#666b72;--line:#e8eaed;--brand:#1f6f5c}
 @media(prefers-color-scheme:dark){:root{--bg:#121416;--card:#1b1e21;--ink:#eceef0;--soft:#a3a9b0;--line:#2b2f34;--brand:#6fbfa9}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Anek,"Noto Sans Bengali",sans-serif}
 main,header,footer{max-width:720px;margin:0 auto;padding:0 20px}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-top:24px;padding-bottom:24px}
 header .name{font-weight:700;font-size:20px;color:var(--ink);text-decoration:none;margin-right:auto}

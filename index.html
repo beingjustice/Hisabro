@@ -5,47 +5,137 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hisabro: personal and family money tracker</title>
 <meta name="description" content="Hisabro is an Android app for tracking income, spending, bazar lists, bills and savings. Your data stays on your phone and in your own Google Drive.">
-<link rel="stylesheet" href="style.css">
+<meta property="og:title" content="Hisabro">
+<meta property="og:description" content="Personal and family money tracker for Android, in English and Bangla.">
+<meta property="og:image" content="https://beingjustice.github.io/Hisabro/img/icon.png">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="landing.css">
+<noscript><style>[lang=bn]{display:revert!important}.languages{display:none!important}</style></noscript>
 </head>
 <body>
-<header><a class="name" href="index.html">Hisabro</a><a href="#bn">বাংলা</a><a href="privacy.html">Privacy policy</a></header>
-<main>
-<h1>Know where your money goes</h1>
-<p>Hisabro is an Android app for personal and family money. Write down what comes in and what goes out, and see what is left.</p>
-<h2>What it does</h2>
-<ul>
-<li>Tracks income and expenses, with charts</li>
-<li>Keeps separate spaces, such as Personal, Home and Office, each with its own money</li>
-<li>Makes bazar lists and records what each item cost</li>
-<li>Keeps track of budgets, bills, savings goals and debts</li>
-<li>Reminds you with alarms and notifications</li>
-<li>Exports reports as PDF or Excel</li>
-<li>Works in English and Bangla, without internet</li>
-</ul>
-<h2>Why it asks for Google sign-in</h2>
-<p>Signing in is optional. It turns on backup to your own Google Drive, so your data comes back when you change or reset your phone. Hisabro can use only its own hidden folder in your Drive. It cannot see your other files.</p>
-<p>We have no server and cannot see your data. The <a href="privacy.html">privacy policy</a> explains this in full.</p>
-<h2>Contact</h2>
-<p><a href="mailto:sbhdiary@gmail.com">sbhdiary@gmail.com</a></p>
+<header class="bar">
+  <a class="brand" href="#top"><img src="img/icon.png" width="32" height="32" alt=""><span>Hisabro</span></a>
+  <div class="languages" role="group" aria-label="Language">
+    <button type="button" data-set="en" aria-pressed="true">English</button>
+    <button type="button" data-set="bn" aria-pressed="false">বাংলা</button>
+  </div>
+  <a class="button small" href="https://github.com/beingjustice/Hisabro/releases/latest/download/hisabro.apk"><span lang="en">Download</span><span lang="bn">ডাউনলোড</span></a>
+</header>
 
-<section lang="bn" id="bn">
-<h1>টাকা কোথায় যায়, জেনে রাখুন</h1>
-<p>Hisabro ব্যক্তিগত ও পরিবারের টাকার হিসাব রাখার অ্যান্ড্রয়েড অ্যাপ। কত এলো, কত খরচ হলো আর কত রইল, সব এক জায়গায় দেখা যায়।</p>
-<h2>যা যা করা যায়</h2>
-<ul>
-<li>আয় ও খরচের হিসাব, চার্টসহ</li>
-<li>ব্যক্তিগত, বাসা, অফিসের জন্য আলাদা স্পেস ও আলাদা টাকা</li>
-<li>বাজারের তালিকা ও প্রতিটি জিনিসের দাম</li>
-<li>বাজেট, বিল, সঞ্চয় ও দেনা-পাওনা</li>
-<li>অ্যালার্ম ও নোটিফিকেশন</li>
-<li>PDF ও Excel রিপোর্ট</li>
-<li>বাংলা ও ইংরেজি, ইন্টারনেট ছাড়াই চলে</li>
-</ul>
-<h2>Google দিয়ে লগইন কেন</h2>
-<p>লগইন করা বাধ্যতামূলক নয়। লগইন করলে আপনার নিজের Google Drive-এ ব্যাকআপ থাকে, তাই ফোন বদলালে বা রিসেট করলেও হিসাব ফিরে আসে। Hisabro Drive-এ শুধু নিজের লুকানো ফোল্ডারটি ব্যবহার করতে পারে, আপনার অন্য কোনো ফাইল দেখতে পারে না।</p>
-<p>আমাদের কোনো সার্ভার নেই, আপনার হিসাব আমরা দেখতে পাই না। বিস্তারিত আছে <a href="privacy.html#bn">গোপনীয়তা নীতিতে</a>।</p>
+<main id="top">
+<div class="story">
+  <section class="chapter" data-tone="base" data-screen="home">
+    <div class="words">
+      <h1><span lang="en">৳2,000 went to the bazar. How much came back?</span><span lang="bn">বাজারে গেল ৳২,০০০। ফেরত এলো কত?</span></h1>
+      <p><span lang="en">Hisabro is an Android app for personal and family money. Write down what comes in and what goes out, and see what is left.</span><span lang="bn">Hisabro ব্যক্তিগত ও পরিবারের টাকার হিসাব রাখার অ্যান্ড্রয়েড অ্যাপ। কত এলো, কত খরচ হলো আর কত রইল, সব লেখা থাকে।</span></p>
+      <div class="get"><a class="button" href="https://github.com/beingjustice/Hisabro/releases/latest/download/hisabro.apk"><span lang="en">Download for Android</span><span lang="bn">অ্যান্ড্রয়েডের জন্য ডাউনলোড</span></a><span class="fine"><span lang="en">Free, about 50 MB, for Android 7 or newer</span><span lang="bn">ফ্রি, প্রায় ৫০ MB, অ্যান্ড্রয়েড ৭ বা নতুন</span></span></div>
+    </div>
+    <img class="screen" src="img/en-home.webp" width="720" height="1600" alt="Home screen with the total balance, a bill that is due and this month's income and spending">
+  </section>
+  <section class="chapter" data-tone="green" data-screen="given">
+    <div class="words">
+      <h2><span lang="en">Give the house ৳2,000</span><span lang="bn">বাসার জন্য দিন ৳২,০০০</span></h2>
+      <p><span lang="en">Make a space for home, office or a shop. Each one keeps its own money, so nothing gets mixed up.</span><span lang="bn">বাসা, অফিস বা দোকানের জন্য আলাদা স্পেস খুলুন। প্রতিটির টাকা আলাদা থাকে, তাই হিসাব মিশে যায় না।</span></p>
+    </div>
+    <img class="screen" src="img/en-given.webp" width="720" height="1600" loading="lazy" alt="The Basha space with 2,000 taka in it">
+  </section>
+  <section class="chapter" data-tone="green" data-screen="bazar">
+    <div class="words">
+      <h2><span lang="en">Spend ৳1,500 at the bazar</span><span lang="bn">বাজারে খরচ ৳১,৫০০</span></h2>
+      <p><span lang="en">Write the list before you go. Add prices as you buy, and the total becomes an expense by itself.</span><span lang="bn">যাওয়ার আগে তালিকা লিখুন। কেনার সময় দাম বসান, মোট টাকা নিজে থেকেই খরচে উঠে যাবে।</span></p>
+    </div>
+    <img class="screen" src="img/en-bazar.webp" width="720" height="1600" loading="lazy" alt="A bazar list with rice, fish, eggs and onions, 1,500 taka in total">
+  </section>
+  <section class="chapter" data-tone="green" data-screen="left">
+    <div class="words">
+      <h2><span lang="en">See that ৳500 is left</span><span lang="bn">দেখুন, বাকি ৳৫০০</span></h2>
+      <p><span lang="en">The space always shows what remains. Spent more than you were given? It shows that too.</span><span lang="bn">কত টাকা বাকি, স্পেসে সবসময় দেখা যায়। যা পেয়েছেন তার বেশি খরচ হলে তা-ও দেখাবে।</span></p>
+    </div>
+    <img class="screen" src="img/en-left.webp" width="720" height="1600" loading="lazy" alt="The Basha space with 500 taka left and a row to return it">
+  </section>
+  <section class="chapter" data-tone="green" data-screen="returned">
+    <div class="words">
+      <h2><span lang="en">Give it back, and the count is right</span><span lang="bn">ফেরত দিন, হিসাব মিলে গেল</span></h2>
+      <p><span lang="en">Returned money comes off the income. In: ৳1,500. Spent: ৳1,500. Nothing left to argue about.</span><span lang="bn">ফেরত টাকা আয় থেকে বাদ যায়। আয় ৳১,৫০০, খরচ ৳১,৫০০। আর তর্কের কিছু নেই।</span></p>
+    </div>
+    <img class="screen" src="img/en-returned.webp" width="720" height="1600" loading="lazy" alt="The Basha space with nothing left, and income and spending both 1,500 taka">
+  </section>
+  <section class="chapter" data-tone="blue" data-screen="personal">
+    <div class="words">
+      <h2><span lang="en">Your own money stays apart</span><span lang="bn">নিজের টাকা আলাদা থাকে</span></h2>
+      <p><span lang="en">Personal is blue, so you always know whose money you are looking at. It never lets you spend more than you have.</span><span lang="bn">ব্যক্তিগত স্পেস নীল, তাই কোন টাকা দেখছেন তা সহজেই বোঝা যায়। এখানে যত টাকা আছে তার বেশি খরচ লেখা যায় না।</span></p>
+    </div>
+    <img class="screen" src="img/en-personal.webp" width="720" height="1600" loading="lazy" alt="The Personal space in blue with its balance and entries">
+  </section>
+  <section class="chapter" data-tone="base" data-screen="report">
+    <div class="words">
+      <h2><span lang="en">Look back at the whole month</span><span lang="bn">পুরো মাস একনজরে</span></h2>
+      <p><span lang="en">See where the money went, then share the report as a PDF or an Excel file.</span><span lang="bn">টাকা কোথায় গেল দেখুন, তারপর রিপোর্ট PDF বা Excel ফাইলে শেয়ার করুন।</span></p>
+    </div>
+    <img class="screen" src="img/en-report.webp" width="720" height="1600" loading="lazy" alt="Monthly report with income, spending and categories">
+  </section>
+</div>
+
+<section class="tools" data-tone="base">
+  <div class="pin">
+    <h2><span lang="en">The rest of the household</span><span lang="bn">সংসারের বাকি হিসাব</span></h2>
+    <ul>
+    <li class="tool">
+      <img class="screen" src="img/en-budgets.webp" width="720" height="1600" loading="lazy" alt="">
+      <div><h3><span lang="en">Budgets</span><span lang="bn">বাজেট</span></h3><p><span lang="en">A monthly limit for food, transport or anything else.</span><span lang="bn">খাবার, যাতায়াত বা অন্য খাতে মাসের সীমা।</span></p></div>
+    </li>
+    <li class="tool">
+      <img class="screen" src="img/en-lending.webp" width="720" height="1600" loading="lazy" alt="">
+      <div><h3><span lang="en">Lending</span><span lang="bn">দেনা-পাওনা</span></h3><p><span lang="en">Who owes you, whom you owe, and what has been paid so far.</span><span lang="bn">কার কাছে পাবেন, কাকে দেবেন, কত শোধ হলো।</span></p></div>
+    </li>
+    <li class="tool">
+      <img class="screen" src="img/en-bills.webp" width="720" height="1600" loading="lazy" alt="">
+      <div><h3><span lang="en">Bills</span><span lang="bn">বিল</span></h3><p><span lang="en">Rent, internet and electricity, with a reminder before each is due.</span><span lang="bn">ভাড়া, ইন্টারনেট, বিদ্যুৎ। দেওয়ার আগে মনে করিয়ে দেয়।</span></p></div>
+    </li>
+    <li class="tool">
+      <img class="screen" src="img/en-savings.webp" width="720" height="1600" loading="lazy" alt="">
+      <div><h3><span lang="en">Savings</span><span lang="bn">সঞ্চয়</span></h3><p><span lang="en">Set a goal and add to it when you can.</span><span lang="bn">লক্ষ্য ঠিক করুন, যখন পারেন জমান।</span></p></div>
+    </li>
+    <li class="tool">
+      <img class="screen" src="img/en-alarms.webp" width="720" height="1600" loading="lazy" alt="">
+      <div><h3><span lang="en">Alarms</span><span lang="bn">অ্যালার্ম</span></h3><p><span lang="en">A daily nudge to write things down, with your own ringtone.</span><span lang="bn">প্রতিদিন হিসাব লেখার কথা মনে করাবে, আপনার পছন্দের সুরে।</span></p></div>
+    </li>
+    </ul>
+    <p class="also"><span lang="en">Works without internet, in light and dark, and locks with your fingerprint, face or PIN.</span><span lang="bn">ইন্টারনেট ছাড়াই চলে, আলো ও অন্ধকার দুই থিমে। আঙুলের ছাপ, মুখ বা পিন দিয়ে লক করা যায়।</span></p>
+  </div>
+</section>
+
+<section class="move" data-tone="green">
+  <div class="pin">
+    <h2><span lang="en">Lose the phone, keep the accounts</span><span lang="bn">ফোন হারালেও হিসাব থাকবে</span></h2>
+    <div class="flight" aria-hidden="true"></div>
+  </div>
+  <div class="about">
+    <p><span lang="en">Sign in with Google and Hisabro backs up by itself to your own Google Drive. On a new phone, sign in again and everything is back. Signing in is optional.</span><span lang="bn">Google দিয়ে লগইন করলে Hisabro নিজে থেকেই আপনার নিজের Google Drive-এ ব্যাকআপ রাখে। নতুন ফোনে আবার লগইন করলেই সব ফিরে আসে। লগইন করা বাধ্যতামূলক নয়।</span></p>
+    <p><span lang="en">Hisabro can use only its own hidden folder in your Drive and cannot see your other files. We have no server, no ads and no analytics, and we cannot see your data. The <a href="privacy.html">privacy policy</a> explains this in full.</span><span lang="bn">Hisabro আপনার Drive-এ শুধু নিজের লুকানো ফোল্ডারটি ব্যবহার করতে পারে, অন্য কোনো ফাইল দেখতে পারে না। আমাদের কোনো সার্ভার, বিজ্ঞাপন বা নজরদারি নেই, আপনার হিসাব আমরা দেখতে পাই না। বিস্তারিত আছে <a href="privacy.html#bn">গোপনীয়তা নীতিতে</a>।</span></p>
+  </div>
+</section>
+
+<section class="install" data-tone="base">
+  <img class="mark" src="img/icon.png" width="256" height="256" alt="">
+  <div>
+    <h2><span lang="en">Put it on your phone</span><span lang="bn">ফোনে নিন</span></h2>
+    <ol>
+      <li><span lang="en">Open this page on your Android phone and tap Download.</span><span lang="bn">অ্যান্ড্রয়েড ফোনে এই পাতা খুলে ডাউনলোড চাপুন।</span></li>
+      <li><span lang="en">Open hisabro.apk. If Android asks, allow your browser to install apps.</span><span lang="bn">hisabro.apk খুলুন। অ্যান্ড্রয়েড জানতে চাইলে ব্রাউজারকে অ্যাপ ইনস্টলের অনুমতি দিন।</span></li>
+      <li><span lang="en">Tap Install. New versions are offered inside the app.</span><span lang="bn">ইনস্টল চাপুন। নতুন ভার্সন এলে অ্যাপের ভেতরেই জানাবে।</span></li>
+    </ol>
+    <a class="button" href="https://github.com/beingjustice/Hisabro/releases/latest/download/hisabro.apk"><span lang="en">Download for Android</span><span lang="bn">অ্যান্ড্রয়েডের জন্য ডাউনলোড</span></a>
+  </div>
 </section>
 </main>
-<footer>Hisabro · <a href="privacy.html">Privacy policy</a></footer>
+
+<footer>
+  <a href="privacy.html" data-bn-hash><span lang="en">Privacy policy</span><span lang="bn">গোপনীয়তা নীতি</span></a>
+  <a href="https://github.com/beingjustice/Hisabro">GitHub</a>
+  <a href="mailto:sbhdiary@gmail.com">sbhdiary@gmail.com</a>
+</footer>
+<script src="landing.js"></script>
 </body>
 </html>
