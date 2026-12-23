@@ -7,7 +7,7 @@ app or to Claude; only the public "Web client ID" does.
 production") on 24 Dec 2026, so any Google account can sign in. Google asks for
 no verification because `drive.appdata` is not sensitive. The app's name and
 logo on the sign-in page still need "Verify branding" (Branding page). A second, empty project named Hisabro (ID starting
-`fine-ring-518613`) was made by mistake and is not used.
+`fine-ring-518613`) was made by mistake and was deleted on 24 December 2026.
 
 1. Open https://console.cloud.google.com, sign in, create a project "Hisabro".
 2. APIs & Services > Library > "Google Drive API" > Enable.
