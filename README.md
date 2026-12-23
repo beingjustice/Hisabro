@@ -23,21 +23,24 @@
 | --- | --- | --- | --- |
 | <img src="docs/images/home.png" width="200" alt="Home with the balance, bills due and this month's totals"> | <img src="docs/images/space.png" width="200" alt="The Basha space with its own money and bazar lists"> | <img src="docs/images/bazar.png" width="200" alt="A bazar list with prices and a total"> | <img src="docs/images/report.png" width="200" alt="Monthly report with charts and PDF and Excel buttons"> |
 
-| Dark | বাংলা |
-| --- | --- |
-| <img src="docs/images/home-dark.png" width="200" alt="Home in dark mode"> | <img src="docs/images/home-bangla.png" width="200" alt="Home in Bangla"> |
+| Personal | Dark | বাংলা |
+| --- | --- | --- |
+| <img src="docs/images/personal.png" width="200" alt="The blue Personal space"> | <img src="docs/images/home-dark.png" width="200" alt="Home in dark mode"> | <img src="docs/images/home-bangla.png" width="200" alt="Home in Bangla"> |
 
 ## Features
 
-- **Spaces:** keep Personal, Home and Office apart, each with its own money. A
-  space cannot spend more than it has.
+- **Spaces:** keep Personal, Home and Office apart, each with its own money.
+  Personal is blue and cannot spend more than it has. Leftover bazar money can be
+  returned, and comes off that space's income.
 - **Bazar lists:** write what to buy, add prices, and the total becomes an
   expense by itself.
 - **Planning:** monthly budgets, repeating bills, savings goals, and money you
   lent or borrowed.
 - **Reports:** charts by month, category and space, exported as PDF or Excel.
 - **Alarms:** your own times, days, ringtone and snooze.
-- **Backup:** sign in with Google, and a new phone gets everything back.
+- **Backup:** sign in with Google and it runs by itself. A new phone gets
+  everything back.
+- **Delete all my data:** clears the phone and the backup in Google Drive.
 - **App lock:** fingerprint, face or PIN.
 - Works without internet, in light and dark.
 
