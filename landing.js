@@ -17,6 +17,13 @@ for (const b of $$('[data-set]')) {
   b.addEventListener('click', () => setLanguage(b.dataset.set));
 }
 
+for (const b of $$('.button')) {
+  b.addEventListener('click', () => {
+    b.classList.add('is-going');
+    setTimeout(() => b.classList.remove('is-going'), 3500);
+  });
+}
+
 const clamp = (x, low = 0, high = 1) => Math.min(high, Math.max(low, x));
 const ease = (x) => x * x * (3 - 2 * x);
 const mix = (a, b, t) => a + (b - a) * t;
@@ -30,7 +37,7 @@ const make = (name, parent) => {
 // Cards on the screens as [x, y, width, height] in the app's own pixels, and
 // where each one floats to: [right, down, forward, turn].
 const cards = {
-  home: [[[16, 64, 328, 207], [0, -20, 120, 0]], [[16, 397, 328, 145], [0, 10, 70, 0]]],
+  home: [],
   given: [[[16, 56, 328, 118], [-46, -8, 130, -3]], [[16, 564, 328, 72], [40, 6, 90, 2]]],
   bazar: [
     [[16, 108, 328, 72], [-64, -26, 70, -3]],
@@ -43,6 +50,15 @@ const cards = {
   personal: [[[16, 56, 328, 118], [-46, -10, 150, -3]], [[16, 484, 328, 72], [46, 0, 100, 2]]],
   report: [[[16, 201, 328, 240], [-30, -8, 110, -2]], [[16, 449, 328, 217], [34, 14, 170, 2]]],
 };
+
+// What the money went on: bazar rows around the phone in the opening view, as
+// [row's top, right, down, forward, turn], from the middle of the phone.
+const bought = [
+  [108, -250, -232, 90, -7],
+  [181, 236, -240, 150, 6],
+  [254, -218, -84, 190, 4],
+  [327, 160, -112, 60, -5],
+];
 
 // Bangla letters are taller, so a few cards sit lower there.
 const lower = {
@@ -98,7 +114,7 @@ function splitWords(heading) {
 
 function start() {
   root.classList.add('live');
-  const narrow = matchMedia('(max-width: 760px)');
+  const narrow = matchMedia('(max-width: 900px)');
   let width, height, unit;
 
   // The story: one phone, a screen for each chapter.
@@ -121,6 +137,7 @@ function start() {
       return { chapter, order, to, hole, piece };
     }));
   const glare = make('glare', face);
+  const goods = bought.map(([top, ...to]) => ({ top, to, piece: place(make('piece', phone), 'bazar', [16, top, 328, 72], true) }));
   stage.append(...chapters);
   story.append(stage);
   const words = chapters.map((c) => {
@@ -132,7 +149,7 @@ function start() {
   // How the phone stands in each chapter: right and down as parts of the
   // stage, size, and turns in degrees.
   const wide = [
-    [0, 0.5, 1.12, 46, 0, 0],
+    [0, 0.27, 1.02, 12, 0, 0],
     [0.235, 0, 1, 6, -26, 3],
     [0.225, 0, 1, 10, 24, -3],
     [0.235, 0, 1, 4, -24, 2],
@@ -141,10 +158,12 @@ function start() {
     [0.225, 0, 1, 4, 16, 0],
   ];
   const small = wide.map(([, , , rx, ry, rz], i) =>
-    i === 0 ? [0, 0.5, 1, 44, 0, 0] : [0, 0.2, 0.86, rx, ry * 0.75, rz]);
+    i === 0 ? [0, 0.55, 0.94, 14, 0, 0] : [0, 0.2, 0.86, rx, ry * 0.75, rz]);
   // Money left in the space, chapter by chapter.
-  const money = [0, 2000, 500, 500, 0, 0, 0];
+  const money = [2000, 2000, 500, 500, 0, 0, 0];
   let shownCount = '';
+  let countHeight = 0;
+  const look = [0, 0];
   const digits = (n) => '৳' + n.toLocaleString(root.lang === 'bn' ? 'bn-BD' : 'en-US');
 
   function drawStory(at, intro) {
@@ -155,7 +174,11 @@ function start() {
     let [x, y, size, rx, ry, rz] = pose;
     const wait = 1 - ease(intro);
     y += wait * 0.35;
-    rx += wait * 26;
+    rx += wait * 50;
+    // Up to the first scroll it turns towards the pointer.
+    const opening = clamp(1 - at * 2);
+    ry += look[0] * 16 * opening;
+    rx -= look[1] * 9 * opening;
     // It never stands quite still, so the depth stays visible.
     ry += (at - Math.round(at)) * 10;
     phone.style.transform =
@@ -182,6 +205,22 @@ function start() {
       hole.style.opacity = up;
     }
 
+    // The bazar comes out of the phone, and flies past when the story starts.
+    const gone = ease(clamp((at - 0.08) / 0.4));
+    goods.forEach(({ top, to, piece }, n) => {
+      const out = ease(clamp(intro * 2.4 - 1 - n * 0.13));
+      const isShown = out > 0 && gone < 1;
+      piece.style.visibility = isShown ? '' : 'hidden';
+      if (!isShown) return;
+      const near = narrow.matches ? 0.5 : 1;
+      const far = 1 + gone * 1.6;
+      const lift = narrow.matches ? -70 : 0;
+      piece.style.setProperty('--up', out * 0.8);
+      piece.style.opacity = clamp((1 - gone) * 1.6) * clamp(out * 4);
+      piece.style.transform =
+        `translate3d(${to[0] * out * near * far}em,${mix(0, to[1] + lift + 364 - top, out) - gone * 120}em,${4 + to[2] * out * near + gone * 300}em) rotateZ(${to[3] * out * far}deg) scale(${mix(1, 0.74, out)})`;
+    });
+
     words.forEach((w, n) => {
       const offset = at - n;
       const come = n === 0 ? intro : clamp((offset + 0.5) / 0.36);
@@ -202,10 +241,14 @@ function start() {
       }
     });
 
-    const amount = Math.round(mix(money[i], money[i + 1], ease(clamp((at - i - 0.25) / 0.55))));
+    const amount = Math.round(mix(money[i], money[i + 1], ease(clamp((at - i - 0.25) / 0.55))) * (1 - (1 - intro) ** 4));
     const text = digits(amount);
     if (text !== shownCount) count.textContent = shownCount = text;
-    count.style.opacity = 0.13 * clamp((at - 0.45) / 0.4) * clamp((4.55 - at) / 0.35);
+    // It opens as the biggest thing on the page, then sinks behind the story.
+    const sunk = ease(clamp((at - 0.1) / 0.75));
+    count.style.opacity = mix(1, 0.13, clamp(sunk * 1.5)) * clamp((4.55 - at) / 0.35);
+    count.style.transform =
+      `translate(-50%,${mix(narrow.matches ? 6 : height * 0.015, height - countHeight * 0.76, sunk)}px)`;
   }
 
   // The other tools pass by in a half circle.
@@ -304,23 +347,35 @@ function start() {
     });
   }
 
+  const footer = $('footer');
+  const letters = [...$('.wordmark').children];
+  function drawFooter(p) {
+    letters.forEach((l, n) => {
+      const t = ease(clamp(p * 2 - 0.55 - n * 0.075));
+      l.style.transform = `translateY(${(1 - t) * 100}%)`;
+    });
+  }
+
   // Each part follows the scroll with a little weight.
   const parts = [
     { box: story, length: () => story.offsetHeight - stage.offsetHeight, from: () => bar, draw: (p) => drawStory(p * last, intro) },
     { box: tools, length: () => tools.offsetHeight - height, from: () => bar, draw: drawTools },
     { box: runway, length: () => runway.offsetHeight - height, from: () => bar, draw: drawMove },
     { box: install, length: () => Math.min(install.offsetHeight, innerHeight * 0.8), from: () => innerHeight, draw: drawInstall },
+    { box: footer, length: () => footer.offsetHeight, from: () => innerHeight, draw: drawFooter },
   ];
-  const sections = [story, tools, move, install].map((box) => ({ box }));
+  const sections = [story, tools, move, install, footer].map((box) => ({ box }));
   const bar = 64;
   let intro = 0;
   let introAt = 0;
   let frame = 0;
   let before = 0;
+  const aim = [0, 0];
 
   function measure() {
     width = stage.clientWidth;
     height = stage.offsetHeight;
+    countHeight = count.offsetHeight;
     unit = (narrow.matches ? Math.min(height * 0.82, width * 1.75) : Math.min(height * 0.86, 820)) / 800;
     for (const e of [phone, oldPhone.phone, newPhone.phone, ...flying.map((f) => f.holder)]) {
       e.style.fontSize = `${unit}px`;
@@ -363,7 +418,12 @@ function start() {
     let isMoving = false;
     if (intro < 1) {
       introAt ||= time;
-      intro = clamp((time - introAt) / 1500);
+      intro = clamp((time - introAt) / 2400);
+      parts[0].drawn = null;
+      isMoving = true;
+    }
+    if (parts[0].now * last < 0.5 && look.some((v, k) => Math.abs(aim[k] - v) > 0.002)) {
+      look.forEach((v, k) => { look[k] += (aim[k] - v) * (1 - Math.exp(-passed / 160)); });
       parts[0].drawn = null;
       isMoving = true;
     }
@@ -386,6 +446,14 @@ function start() {
   }
 
   addEventListener('scroll', wake, { passive: true });
+  if (matchMedia('(hover: hover)').matches) {
+    stage.addEventListener('pointermove', (e) => {
+      if (scrollY > innerHeight) return;
+      aim[0] = e.clientX / width - 0.5;
+      aim[1] = e.clientY / height - 0.5;
+      wake();
+    });
+  }
   addEventListener('resize', measure);
   addEventListener('languagechange', measure);
   document.fonts.ready.then(measure);
