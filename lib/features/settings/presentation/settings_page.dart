@@ -10,6 +10,8 @@ import '../../../core/widgets/select_field.dart';
 import '../../backup/presentation/backup_tile.dart';
 import '../../alarms/presentation/alarm_sheet.dart';
 import '../../lock/app_lock.dart';
+import '../../update/update_provider.dart';
+import '../../update/update_sheet.dart';
 import '../../../core/l10n/l10n.dart';
 
 const _themeOptions = [
@@ -88,6 +90,7 @@ class SettingsPage extends ConsumerWidget {
                 trailing: const Icon(LucideIcons.chevronRight),
                 onTap: () => context.push('/privacy'),
               ),
+              if (ref.watch(updaterProvider) != null) const VersionTile(),
             ],
           ),
         ],

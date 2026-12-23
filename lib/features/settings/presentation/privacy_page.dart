@@ -80,8 +80,14 @@ const _english = [
         'choose to share it.',
   ),
   (
+    'Updates',
+    'The app asks GitHub whether there is a new version and downloads it from '
+        'there when you choose to update. Nothing you enter is sent, but like '
+        'any website, GitHub sees your internet address.',
+  ),
+  (
     'Phone permissions',
-    'Internet is for sign-in and backup. Notifications and alarms are for '
+    'Internet is for sign-in, backup and updates. Notifications and alarms are for '
         'your reminders. The camera and photos are used only when you add a '
         'receipt. For the app lock, your phone checks your fingerprint or '
         'face, and the app never receives it.',
@@ -133,8 +139,14 @@ const _bangla = [
         'তবেই তা অ্যাপের বাইরে যায়।',
   ),
   (
+    'আপডেট',
+    'নতুন ভার্সন এসেছে কি না অ্যাপ তা গিটহাব থেকে দেখে, আর আপনি চাইলে সেখান '
+        'থেকেই নামায়। আপনার লেখা কিছু পাঠানো হয় না। তবে যেকোনো ওয়েবসাইটের '
+        'মতো গিটহাব আপনার ইন্টারনেট ঠিকানা দেখতে পায়।',
+  ),
+  (
     'ফোনের অনুমতি',
-    'ইন্টারনেট লাগে লগইন ও ব্যাকআপের জন্য। নোটিফিকেশন ও অ্যালার্ম মনে করিয়ে '
+    'ইন্টারনেট লাগে লগইন, ব্যাকআপ ও আপডেটের জন্য। নোটিফিকেশন ও অ্যালার্ম মনে করিয়ে '
         'দেওয়ার জন্য। ক্যামেরা ও ছবি শুধু রসিদ যোগ করার সময় ব্যবহার হয়। অ্যাপ '
         'লকের আঙুলের ছাপ বা মুখ যাচাই করে আপনার ফোন, অ্যাপ তা পায় না।',
   ),

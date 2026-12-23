@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -15,6 +17,8 @@ import 'features/backup/data/backup_service.dart';
 import 'features/backup/data/google_config.dart';
 import 'features/backup/data/google_drive.dart';
 import 'features/receipts/receipt_store.dart';
+import 'features/update/update_provider.dart';
+import 'features/update/updater.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -40,6 +44,14 @@ Future<void> main() async {
             sounds: Directory(p.join(support.path, 'alarm_sounds')),
           ),
         ),
+        // A version made on this computer has another key, so it cannot update.
+        if (kReleaseMode && Platform.isAndroid)
+          updaterProvider.overrideWithValue(
+            GitHubUpdater(
+              http.Client(),
+              Directory(p.join(temporary.path, 'update')),
+            ),
+          ),
         reminderSchedulerProvider.overrideWithValue(LocalReminderScheduler()),
       ],
       child: const HisabroApp(),

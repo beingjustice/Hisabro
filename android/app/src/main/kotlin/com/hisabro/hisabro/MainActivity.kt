@@ -15,6 +15,22 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hisabro/update")
+            .setMethodCallHandler { call, result ->
+                val update = AppUpdate(this)
+                try {
+                    when (call.method) {
+                        "version" -> result.success(update.version())
+                        "install" -> {
+                            update.install(call.arguments as String)
+                            result.success(null)
+                        }
+                        else -> result.notImplemented()
+                    }
+                } catch (e: Exception) {
+                    result.error("update", e.message, null)
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hisabro/alarm_sounds")
             .setMethodCallHandler { call, result ->
                 try {

@@ -1,0 +1,83 @@
+# Every push that changes the app becomes a new version, which the app offers
+# to its users. Needs two repository secrets: KEYSTORE_BASE64 and
+# KEYSTORE_PASSWORD. See docs/RELEASE.md.
+name: release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lib/**'
+      - 'android/**'
+      - 'assets/**'
+      - 'pubspec.*'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release
+
+env:
+  FLUTTER_VERSION: 3.50.0
+  VERSION: 1.0.${{ github.run_number }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Flutter
+        run: |
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze --no-pub
+      - run: flutter test --no-pub
+        env:
+          TZ: Asia/Dhaka
+
+      - name: Add the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Add the secrets KEYSTORE_BASE64 and KEYSTORE_PASSWORD first."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/release.jks
+          {
+            echo "storeFile=release.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=hisabro"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+          } > android/key.properties
+
+      # The number must be higher than any version installed before.
+      - name: Build
+        run: |
+          flutter build apk --release --no-pub \
+            --target-platform android-arm,android-arm64 \
+            --build-name "$VERSION" --build-number "$((GITHUB_RUN_NUMBER + 100))"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv build/app/outputs/flutter-apk/app-release.apk hisabro.apk
+          jq -n --arg name "$VERSION" --argjson code "$((GITHUB_RUN_NUMBER + 100))" \
+            --argjson size "$(stat -c %s hisabro.apk)" \
+            --arg sha256 "$(sha256sum hisabro.apk | cut -d' ' -f1)" \
+            '{code: $code, name: $name, size: $size, sha256: $sha256}' > version.json
+          gh release create "v$VERSION" hisabro.apk version.json \
+            --target "$GITHUB_SHA" --title "Hisabro $VERSION" --generate-notes
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f android/release.jks android/key.properties

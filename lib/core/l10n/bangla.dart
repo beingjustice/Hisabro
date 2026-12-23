@@ -19,6 +19,18 @@ const banglaNames = {
 
 /// Bangla for the English text used in the code.
 const bangla = {
+  // Updates
+  'New version available': 'নতুন ভার্সন এসেছে',
+  'Version {version}, {size} MB. Your data stays as it is.':
+      'ভার্সন {version}, {size} এমবি। আপনার হিসাব যেমন আছে তেমনই থাকবে।',
+  'Could not update. Check your internet and try again.':
+      'আপডেট হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',
+  'Update': 'আপডেট করুন',
+  'Downloading…': 'ডাউনলোড হচ্ছে…',
+  'Later': 'পরে',
+  'App version': 'অ্যাপের ভার্সন',
+  'Update to {version}': '{version} ভার্সনে আপডেট করুন',
+
   // Shared
   'Privacy policy': 'গোপনীয়তা নীতি',
   'Last updated: {date}': 'সর্বশেষ হালনাগাদ: {date}',

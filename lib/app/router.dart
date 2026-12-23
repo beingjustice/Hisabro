@@ -14,6 +14,7 @@ import '../features/goals/presentation/goals_page.dart';
 import '../features/reports/presentation/report_page.dart';
 import '../features/settings/presentation/privacy_page.dart';
 import '../features/settings/presentation/settings_page.dart';
+import '../features/update/update_sheet.dart';
 import '../features/shopping/presentation/shopping_list_page.dart';
 import '../features/shopping/presentation/shopping_page.dart';
 import '../features/shopping/presentation/space_page.dart';
@@ -130,7 +131,7 @@ class _AppShell extends StatelessWidget {
       ),
     );
     return Scaffold(
-      body: shell,
+      body: UpdatePrompt(child: shell),
       bottomNavigationBar: Material(
         color: scheme.surfaceContainer,
         shape: Border(top: BorderSide(color: scheme.outlineVariant)),
