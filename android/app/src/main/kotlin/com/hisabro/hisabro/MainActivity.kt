@@ -2,6 +2,8 @@ package com.hisabro.hisabro
 
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
+import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -14,6 +16,27 @@ class MainActivity : FlutterFragmentActivity() {
     private val picker =
         registerForActivityResult(ActivityResultContracts.GetContent(), ::onPicked)
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        useFastestScreen()
+    }
+
+    /** Many phones show apps at 60 pictures a second unless they ask for 90 or 120. */
+    private fun useFastestScreen() {
+        @Suppress("DEPRECATION")
+        val screen =
+            (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) display
+            else windowManager.defaultDisplay) ?: return
+        val now = screen.mode
+        val fastest = screen.supportedModes
+            .filter {
+                it.physicalWidth == now.physicalWidth && it.physicalHeight == now.physicalHeight
+            }
+            .maxByOrNull { it.refreshRate } ?: return
+        window.attributes =
+            window.attributes.apply { preferredDisplayModeId = fastest.modeId }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hisabro/update")
@@ -22,9 +45,16 @@ class MainActivity : FlutterFragmentActivity() {
                 try {
                     when (call.method) {
                         "version" -> result.success(update.version())
-                        "install" -> {
-                            update.install(call.arguments as String)
-                            result.success(null)
+                        "processors" -> result.success(Build.SUPPORTED_ABIS.toList())
+                        "source" -> result.success(update.source())
+                        "install" -> thread {
+                            val done = runCatching { update.install(call.arguments as String) }
+                            runOnUiThread {
+                                done.fold(
+                                    { result.success(null) },
+                                    { result.error("update", it.message, null) },
+                                )
+                            }
                         }
                         else -> result.notImplemented()
                     }

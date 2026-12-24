@@ -74,6 +74,7 @@ void main() {
     await tester.tap(find.text('Update'));
     await tester.pumpAndSettle();
     expect(updater.installs, ['file']);
+    expect(find.textContaining('closes by itself'), findsOneWidget);
     // Refused at Android's question: the file is there already.
     await tester.tap(find.text('Update'));
     await tester.pumpAndSettle();
@@ -98,10 +99,23 @@ void main() {
     final folder = await Directory.systemTemp.createTemp('hisabro-update');
     addTearDown(() => folder.delete(recursive: true));
     final apk = utf8.encode('the new app');
-    final hash = [
-      for (final b in const DartSha256().hashSync(apk).bytes)
+    final small = utf8.encode('for one processor');
+    String sum(List<int> bytes) => [
+      for (final b in const DartSha256().hashSync(bytes).bytes)
         b.toRadixString(16).padLeft(2, '0'),
     ].join();
+    final hash = sum(apk);
+    var processors = ['x86_64'];
+    // "for one " is new, and "processor" comes from the installed file.
+    final old = utf8.encode('processor of the old app');
+    var patch = [
+      ...utf8.encode('HSP1'),
+      ...[1, 0, 0, 0, 8],
+      ...utf8.encode('for one '),
+      ...[0, 0, 0, 0, 0, 0, 0, 0, 9],
+    ];
+    final installed = File('${folder.path}/installed.apk')
+      ..writeAsBytesSync(utf8.encode('from somewhere else'));
     var sent = apk;
     final updater = GitHubUpdater(
       MockClient(
@@ -113,15 +127,32 @@ void main() {
                 'name': '1.0.5',
                 'size': apk.length,
                 'sha256': hash,
+                'files': {
+                  'arm64-v8a': {
+                    'file': 'hisabro-arm64-v8a.apk',
+                    'size': small.length,
+                    'sha256': sum(small),
+                    'patches': {
+                      sum(old): {'file': 'a.patch', 'size': patch.length},
+                    },
+                  },
+                },
               }),
               200,
             ),
+          '/beingjustice/Hisabro/releases/download/v1.0.5/'
+              'hisabro-arm64-v8a.apk' =>
+            http.Response.bytes(small, 200),
+          '/beingjustice/Hisabro/releases/download/v1.0.5/a.patch' =>
+            http.Response.bytes(patch, 200),
           '/beingjustice/Hisabro/releases/download/v1.0.5/hisabro.apk' =>
             http.Response.bytes(sent, 200),
           _ => http.Response('', 404),
         },
       ),
       Directory('${folder.path}/update'),
+      processors: () async => processors,
+      source: () async => installed.path,
     );
     final update = await updater.latest();
     expect(update.code, 105);
@@ -129,6 +160,28 @@ void main() {
     final path = await updater.download(update, steps.add);
     expect(await File(path).readAsBytes(), apk);
     expect(steps.last, 1);
+
+    // A phone only gets the part that is made for its processor.
+    processors = ['arm64-v8a', 'armeabi-v7a'];
+    final own = await updater.latest();
+    expect(own.downloadSize, small.length);
+    expect(
+      await File(await updater.download(own, (_) {})).readAsBytes(),
+      small,
+    );
+
+    // After an update from this app, only what is new is downloaded.
+    installed.writeAsBytesSync(old);
+    final next = await updater.latest();
+    expect(next.downloadSize, patch.length);
+    Future<List<int>> updated() async =>
+        File(await updater.download(next, (_) {})).readAsBytes();
+    expect(await updated(), small);
+    // A bad patch is replaced by the complete file.
+    patch = [...patch.take(patch.length - 1), 8];
+    expect(await updated(), small);
+    patch = [1, 2, 3];
+    expect(await updated(), small);
 
     sent = utf8.encode('something else');
     await expectLater(

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import '../l10n/l10n.dart';
+import 'motion.dart';
 
 /// Shows loading, error and data states the same way on every screen.
 class AsyncView<T> extends StatelessWidget {
@@ -19,13 +20,24 @@ class AsyncView<T> extends StatelessWidget {
   final Widget Function(T data) builder;
 
   @override
-  Widget build(BuildContext context) => value.when(
-    data: builder,
-    loading: () => const Center(child: CircularProgressIndicator()),
-    error: (_, _) => EmptyState(
-      icon: LucideIcons.circleAlert,
-      title: 'Could not load your data'.tr,
-      action: TextButton(onPressed: onRetry, child: Text('Try again'.tr)),
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: motion(context, 160),
+    layoutBuilder: (current, previous) =>
+        Stack(fit: StackFit.passthrough, children: [...previous, ?current]),
+    child: value.when(
+      data: (data) =>
+          KeyedSubtree(key: const ValueKey('data'), child: builder(data)),
+      // Data usually comes within a few frames, and a spinner would only flash.
+      loading: () => const Center(
+        key: ValueKey('loading'),
+        child: FadeIn(delay: 300, child: CircularProgressIndicator()),
+      ),
+      error: (_, _) => EmptyState(
+        key: const ValueKey('error'),
+        icon: LucideIcons.circleAlert,
+        title: 'Could not load your data'.tr,
+        action: TextButton(onPressed: onRetry, child: Text('Try again'.tr)),
+      ),
     ),
   );
 }

@@ -13,6 +13,7 @@ class UpdateState {
     this.available,
     this.progress,
     this.failed = false,
+    this.isInstalling = false,
   });
 
   /// Name of the version on this phone.
@@ -22,6 +23,9 @@ class UpdateState {
   /// From 0 to 1 while downloading.
   final double? progress;
   final bool failed;
+
+  /// Whether Android has the file.
+  final bool isInstalling;
 }
 
 final updateProvider = NotifierProvider<UpdateNotifier, UpdateState>(
@@ -69,7 +73,7 @@ class UpdateNotifier extends Notifier<UpdateState> {
     }
   }
 
-  /// Downloads the update once and hands it to Android's installer.
+  /// Downloads the update once and hands it to Android.
   Future<void> install() async {
     final update = state.available;
     if (update == null || state.progress != null) return;
@@ -97,7 +101,11 @@ class UpdateNotifier extends Notifier<UpdateState> {
         _file = (update.code, path);
       }
       if (!ref.mounted) return;
-      state = UpdateState(installed: installed, available: update);
+      state = UpdateState(
+        installed: installed,
+        available: update,
+        isInstalling: true,
+      );
       await updater.install(_file!.$2);
     } catch (e) {
       debugPrint('Update failed: $e');

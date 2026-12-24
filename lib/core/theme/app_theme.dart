@@ -87,17 +87,23 @@ abstract final class AppTheme {
   /// it.
   static const fontFallback = ['Kalpurush'];
 
-  static ThemeData get light => _build(_light);
+  static ThemeData get light => tinted(Accent.green, Brightness.light);
+  static ThemeData get dark => tinted(Accent.green, Brightness.dark);
 
-  static final _tinted = <(Accent, Brightness), ThemeData>{};
+  /// Kept, because making a theme takes long enough to delay a frame. The
+  /// language counts, since Bangla text is drawn larger.
+  static final _tinted = <(Accent, Brightness, bool), ThemeData>{};
 
   /// The theme with [accent] in place of green, for the pages of one space.
   static ThemeData tinted(Accent accent, Brightness brightness) =>
-      _tinted[(accent, brightness)] ??= _tint(accent, brightness);
+      _tinted[(accent, brightness, L10n.isBangla)] ??= _tint(
+        accent,
+        brightness,
+      );
 
   static ThemeData _tint(Accent accent, Brightness brightness) {
     final isLight = brightness == Brightness.light;
-    if (accent == Accent.green) return isLight ? light : dark;
+    if (accent == Accent.green) return _build(isLight ? _light : _dark);
     final color = accent.of(brightness);
     Color mix(Color other, double amount) => Color.lerp(color, other, amount)!;
     return _build(
@@ -120,8 +126,6 @@ abstract final class AppTheme {
             ),
     );
   }
-
-  static ThemeData get dark => _build(_dark);
 
   /// Letter spacing would pull joined Bangla letters apart, and Bangla looks
   /// smaller than Latin at the same size.

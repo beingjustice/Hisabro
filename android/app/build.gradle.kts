@@ -1,3 +1,5 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
 import java.util.Properties
 
 plugins {
@@ -48,6 +50,12 @@ android {
         }
     }
 
+    packaging {
+        // Compressed in the file, which halves the download. Android unpacks only
+        // the part for the phone's own processor.
+        jniLibs.useLegacyPackaging = true
+    }
+
     buildTypes {
         release {
             // Without the key, `flutter run --release` still works.
@@ -60,6 +68,28 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+// The icon package brings six more weights of its font, which the app never uses.
+tasks.configureEach {
+    if (name.startsWith("copyFlutterAssets")) {
+        doLast {
+            outputs.files.forEach { folder ->
+                folder.walkTopDown()
+                    .filter { it.name == "build_font" && it.isDirectory }
+                    .toList()
+                    .forEach { it.deleteRecursively() }
+                folder.walkTopDown()
+                    .filter { it.name == "FontManifest.json" }
+                    .toList()
+                    .forEach { list ->
+                        val fonts = (JsonSlurper().parse(list) as List<*>)
+                            .filter { "build_font" !in JsonOutput.toJson(it) }
+                        list.writeText(JsonOutput.toJson(fonts))
+                    }
+            }
+        }
     }
 }
 

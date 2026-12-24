@@ -74,10 +74,26 @@ jobs:
       # The number must be higher than any version installed before.
       - name: Build
         run: |
-          flutter build apk --release --no-pub \
-            --target-platform android-arm,android-arm64 \
-            --build-name "$VERSION" --build-number "$((GITHUB_RUN_NUMBER + 100))" \
-            2>&1 | tee build.log
+          build() {
+            flutter build apk --release --no-pub \
+              --target-platform android-arm,android-arm64 \
+              --split-debug-info=build/symbols \
+              --build-name "$VERSION" --build-number "$((GITHUB_RUN_NUMBER + 100))" \
+              "$@" 2>&1 | tee -a build.log
+          }
+          # One file for every phone, and a smaller one for each processor. All
+          # need the same version number, or the app would keep offering updates.
+          build
+          build --split-per-abi -P force-version-code-ignoring-abi=true
+          # Without this icon no alarm can be set (see res/raw/keep.xml).
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -1)
+          for apk in build/app/outputs/flutter-apk/app*-release.apk; do
+            "$aapt2" dump resources "$apk" > resources.txt
+            if ! grep -q "drawable/ic_notification" resources.txt; then
+              echo "::error::The alarm icon is missing in $apk."
+              exit 1
+            fi
+          done
 
       - name: Show why the build failed
         if: failure() && hashFiles('build.log') != ''
@@ -89,12 +105,38 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mv build/app/outputs/flutter-apk/app-release.apk hisabro.apk
-          jq -n --arg name "$VERSION" --argjson code "$((GITHUB_RUN_NUMBER + 100))" \
-            --argjson size "$(stat -c %s hisabro.apk)" \
-            --arg sha256 "$(sha256sum hisabro.apk | cut -d' ' -f1)" \
-            '{code: $code, name: $name, size: $size, sha256: $sha256}' > version.json
-          gh release create "v$VERSION" hisabro.apk version.json \
+          out=build/app/outputs/flutter-apk
+          mv "$out/app-release.apk" hisabro.apk
+          describe() {
+            jq -n --arg file "$1" --argjson size "$(stat -c %s "$1")" \
+              --arg sha256 "$(sha256sum "$1" | cut -d' ' -f1)" \
+              '{file: $file, size: $size, sha256: $sha256}'
+          }
+          files='{}'
+          for abi in arm64-v8a armeabi-v7a; do
+            mv "$out/app-$abi-release.apk" "hisabro-$abi.apk"
+            info=$(describe "hisabro-$abi.apk")
+            # What is new since the last three versions, for phones that have one.
+            for tag in $(gh release list --limit 3 --json tagName --jq '.[].tagName'); do
+              for old in hisabro.apk "hisabro-$abi.apk"; do
+                gh release download "$tag" --pattern "$old" --output old.apk --clobber || continue
+                patch="$tag-${old%.apk}-to-$abi.patch"
+                python3 tool/make_patch.py old.apk "hisabro-$abi.apk" "$patch"
+                info=$(jq --arg sha "$(sha256sum old.apk | cut -d' ' -f1)" \
+                  --arg file "$patch" --argjson size "$(stat -c %s "$patch")" \
+                  '.patches[$sha] = {file: $file, size: $size}' <<< "$info")
+              done
+            done
+            files=$(jq --arg abi "$abi" --argjson info "$info" \
+              '. + {($abi): $info}' <<< "$files")
+          done
+          # Versions before 1.0.7 only know the size and sha256 of hisabro.apk.
+          describe hisabro.apk |
+            jq --arg name "$VERSION" --argjson code "$((GITHUB_RUN_NUMBER + 100))" \
+              --argjson files "$files" \
+              '{code: $code, name: $name, size, sha256, files: $files}' > version.json
+          cat version.json
+          gh release create "v$VERSION" hisabro.apk hisabro-*.apk ./*.patch version.json \
             --target "$GITHUB_SHA" --title "Hisabro $VERSION" --generate-notes
 
       - name: Remove the signing key

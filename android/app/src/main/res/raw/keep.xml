@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only named in Dart, so the build would remove it as unused. Without it no
+     alarm or reminder can be set. release.yml checks that it is there. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notification" />

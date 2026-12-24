@@ -37,12 +37,18 @@ class UpdateSheet extends ConsumerWidget {
         Text(
           'Version {version}, {size} MB. Your data stays as it is.'.trArgs({
             'version': update.name.localDigits,
-            'size': '${(update.size / 1e6).ceil()}'.localDigits,
+            'size': '${(update.downloadSize / 1e6).ceil()}'.localDigits,
           }),
           style: theme.textTheme.bodyLarge,
         ),
         if (progress != null)
           LinearProgressIndicator(value: progress == 0 ? null : progress),
+        if (state.isInstalling)
+          Text(
+            'Hisabro closes by itself to update. Open it again after a few '
+                    'seconds.'
+                .tr,
+          ),
         if (state.failed)
           Text(
             'Could not update. Check your internet and try again.'.tr,

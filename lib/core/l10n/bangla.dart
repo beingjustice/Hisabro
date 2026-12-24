@@ -23,6 +23,9 @@ const bangla = {
   'New version available': 'নতুন ভার্সন এসেছে',
   'Version {version}, {size} MB. Your data stays as it is.':
       'ভার্সন {version}, {size} এমবি। আপনার হিসাব যেমন আছে তেমনই থাকবে।',
+  'Hisabro closes by itself to update. Open it again after a few '
+          'seconds.':
+      'আপডেট হতে Hisabro নিজে থেকে বন্ধ হবে। কয়েক সেকেন্ড পরে আবার খুলুন।',
   'Could not update. Check your internet and try again.':
       'আপডেট হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',
   'Update': 'আপডেট করুন',

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/money/money.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/motion.dart';
 import '../domain/month_report.dart';
 import '../../../core/l10n/l10n.dart';
 
@@ -35,12 +36,17 @@ class TrendChart extends StatelessWidget {
         if (v > largest) largest = v;
       }
     }
-    Widget bar(int minor, Color color) => Container(
-      width: 12,
-      height: minor <= 0 ? 0 : (_height * minor / largest).clamp(2, _height),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+    Widget bar(int minor, Color color) => Grow(
+      value: minor <= 0
+          ? 0
+          : (_height * minor / largest).clamp(2, _height).toDouble(),
+      builder: (height) => Container(
+        width: 12,
+        height: height,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+        ),
       ),
     );
     Widget legend(String label, Color color) => Row(
@@ -205,14 +211,17 @@ class _SpendBar extends StatelessWidget {
               ),
             ],
           ),
-          FractionallySizedBox(
-            widthFactor: (spend.minor / largest).clamp(0.01, 1),
-            child: Container(
-              height: 8,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary,
-                borderRadius: const BorderRadius.horizontal(
-                  right: Radius.circular(4),
+          Grow(
+            value: (spend.minor / largest).clamp(0.01, 1),
+            builder: (width) => FractionallySizedBox(
+              widthFactor: width,
+              child: Container(
+                height: 8,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary,
+                  borderRadius: const BorderRadius.horizontal(
+                    right: Radius.circular(4),
+                  ),
                 ),
               ),
             ),

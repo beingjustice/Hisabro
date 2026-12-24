@@ -22,6 +22,7 @@ import '../features/transactions/domain/transaction_entry.dart';
 import '../features/transactions/presentation/transaction_form_page.dart';
 import '../features/transactions/presentation/transactions_page.dart';
 import '../core/l10n/l10n.dart';
+import '../core/widgets/motion.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final rootKey = GlobalKey<NavigatorState>();
@@ -139,7 +140,9 @@ class _AppShell extends StatelessWidget {
       ),
     );
     return Scaffold(
-      body: UpdatePrompt(child: shell),
+      body: UpdatePrompt(
+        child: _TabFade(index: shell.currentIndex, child: shell),
+      ),
       bottomNavigationBar: Material(
         color: scheme.surfaceContainer,
         shape: Border(top: BorderSide(color: scheme.outlineVariant)),
@@ -160,6 +163,45 @@ class _AppShell extends StatelessWidget {
       ),
     );
   }
+}
+
+class _TabFade extends StatefulWidget {
+  const _TabFade({required this.index, required this.child});
+
+  final int index;
+  final Widget child;
+
+  @override
+  State<_TabFade> createState() => _TabFadeState();
+}
+
+class _TabFadeState extends State<_TabFade>
+    with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(vsync: this, value: 1);
+  late final _opacity = CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOut,
+  );
+
+  @override
+  void didUpdateWidget(_TabFade old) {
+    super.didUpdateWidget(old);
+    if (old.index == widget.index) return;
+    _controller
+      ..duration = motion(context, 180)
+      ..forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _opacity.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      FadeTransition(opacity: _opacity, child: widget.child);
 }
 
 class _NavItem extends StatelessWidget {

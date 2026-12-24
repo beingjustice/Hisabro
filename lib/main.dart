@@ -22,10 +22,13 @@ import 'features/update/updater.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final preferences = await SharedPreferences.getInstance();
-  final folder = await getApplicationDocumentsDirectory();
-  final support = await getApplicationSupportDirectory();
-  final temporary = await getTemporaryDirectory();
+  // Together, because the first screen waits for all of them.
+  final (preferences, folder, support, temporary) = await (
+    SharedPreferences.getInstance(),
+    getApplicationDocumentsDirectory(),
+    getApplicationSupportDirectory(),
+    getTemporaryDirectory(),
+  ).wait;
   runApp(
     ProviderScope(
       overrides: [

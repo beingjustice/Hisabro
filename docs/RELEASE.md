@@ -2,7 +2,11 @@
 
 A push to `main` that changes the app runs `.github/workflows/release.yml`:
 analyze, tests, build, sign, then a GitHub release `v1.0.<run number>` with
-`hisabro.apk` and `version.json`. The installed app reads the newest
+`hisabro.apk` for every phone, a smaller `hisabro-<processor>.apk` for each
+kind of phone, and `version.json`. Updates take the
+smaller file, or only a `.patch` with what is new since one of the last three
+versions (`tool/make_patch.py`). From Android 12 on Android installs it without
+another question. The installed app reads the newest
 `version.json` when it is opened (at most once an hour), offers the update,
 checks the downloaded file and hands it to Android, which asks the user.
 
@@ -29,7 +33,8 @@ An app built earlier with this computer's debug key has to be uninstalled once.
 ## Google Play
 
 Play does not allow apps that update themselves. A Play version must leave out
-`REQUEST_INSTALL_PACKAGES` and `updaterProvider`.
+`REQUEST_INSTALL_PACKAGES`, `UPDATE_PACKAGES_WITHOUT_USER_ACTION` and
+`updaterProvider`.
 
 ## Website
 

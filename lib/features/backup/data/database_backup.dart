@@ -1,6 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
+import 'dart:typed_data';
 
+import 'package:cryptography/cryptography.dart' show Hash;
 import 'package:cryptography/dart.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
@@ -35,19 +38,18 @@ SELECT (SELECT COUNT(*) FROM transactions) + (SELECT COUNT(*) FROM debts)
 
   /// The same for two phones exactly when they hold the same records.
   Future<String> fingerprint() async {
-    final sink = const DartSha256().newHashSink();
+    final records = BytesBuilder(copy: false);
     for (final table in allTables) {
-      sink.add(utf8.encode('${table.actualTableName}\n'));
+      records.add(utf8.encode('${table.actualTableName}\n'));
       final rows = await customSelect(
         'SELECT ${_values(table)} AS v FROM ${table.actualTableName} '
         'ORDER BY id',
       ).get();
       for (final r in rows) {
-        sink.add(utf8.encode('${r.read<String>('v')}\n'));
+        records.add(utf8.encode('${r.read<String>('v')}\n'));
       }
     }
-    sink.close();
-    final hash = await sink.hash();
+    final hash = await _sha256(records.takeBytes());
     return [for (final b in hash.bytes) b.toRadixString(16).padLeft(2, '0')]
         .join();
   }
@@ -284,5 +286,9 @@ WHERE id = ?
       r.read<String>('n'),
   };
 }
+
+/// Away from the user interface, which must not wait for thousands of records.
+Future<Hash> _sha256(Uint8List bytes) =>
+    Isolate.run(() => const DartSha256().hashSync(bytes));
 
 String temporaryName() => 'hisabro-${const Uuid().v4()}.sqlite';

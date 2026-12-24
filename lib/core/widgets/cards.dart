@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../money/money.dart';
 import '../theme/app_theme.dart';
 import '../l10n/l10n.dart';
+import 'motion.dart';
 
 /// Rows on one card, separated by hairlines.
 class CardGroup extends StatelessWidget {
@@ -29,9 +29,12 @@ class PaddedCard extends StatelessWidget {
 
   final Widget child;
 
+  /// A chart that moves then only redraws its own card.
   @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(padding: const EdgeInsets.all(Insets.md), child: child),
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: Card(
+      child: Padding(padding: const EdgeInsets.all(Insets.md), child: child),
+    ),
   );
 }
 
@@ -129,9 +132,9 @@ class MoneyStat extends StatelessWidget {
               ],
             ),
             FittedBox(
-              child: Text(
-                Money.format(minor),
-                key: valueKey,
+              child: MoneyText(
+                minor,
+                valueKey: valueKey,
                 style: theme.textTheme.titleLarge,
               ),
             ),
@@ -192,9 +195,9 @@ class BalanceCard extends StatelessWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(
-                  Money.format(minor),
-                  key: valueKey,
+                child: MoneyText(
+                  minor,
+                  valueKey: valueKey,
                   style: theme.textTheme.displaySmall?.copyWith(color: ink),
                 ),
               ),
@@ -224,9 +227,9 @@ class BalanceCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Text(
-                      Money.format(extraMinor),
-                      key: const Key('total-expense'),
+                    MoneyText(
+                      extraMinor,
+                      valueKey: const Key('total-expense'),
                       style: theme.textTheme.titleLarge?.copyWith(color: ink),
                     ),
                   ],
