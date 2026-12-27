@@ -3,6 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/top_bar.dart';
+
+import '../../../core/widgets/glass.dart';
 import '../../../app/providers.dart';
 import '../../../core/money/money.dart';
 import '../../../core/theme/app_theme.dart';
@@ -24,11 +27,11 @@ class AccountsPage extends ConsumerWidget {
   const AccountsPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(
+  Widget build(BuildContext context, WidgetRef ref) => GlassScaffold(
+    appBar: TopBar(
       title: Text('Accounts'.tr),
       actions: [
-        IconButton(
+        BarButton(
           tooltip: 'Add account'.tr,
           icon: const Icon(LucideIcons.plus),
           onPressed: () => showAppSheet<void>(context, const _AccountSheet()),
@@ -38,8 +41,7 @@ class AccountsPage extends ConsumerWidget {
     body: AsyncView(
       value: ref.watch(accountsProvider),
       onRetry: () => ref.invalidate(accountsProvider),
-      builder: (accounts) => ListView(
-        padding: const EdgeInsets.all(Insets.md),
+      builder: (accounts) => PageList(
         children: [
           CardGroup(
             children: [

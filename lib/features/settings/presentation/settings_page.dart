@@ -3,9 +3,13 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/top_bar.dart';
+
+import '../../../core/widgets/glass.dart';
 import '../../../app/providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
+import '../../../core/widgets/sheets.dart';
 import '../../../core/widgets/select_field.dart';
 import '../../backup/backup_provider.dart';
 import '../../backup/presentation/backup_tile.dart';
@@ -34,10 +38,9 @@ class SettingsPage extends ConsumerWidget {
       const SelectOption<String?>('en', 'English'),
       const SelectOption<String?>('bn', 'বাংলা'),
     ];
-    return Scaffold(
-      appBar: AppBar(title: Text('Settings'.tr)),
-      body: ListView(
-        padding: const EdgeInsets.all(Insets.md),
+    return GlassScaffold(
+      appBar: TopBar(title: Text('Settings'.tr)),
+      body: PageList(
         children: [
           const CardGroup(children: [BackupTile()]),
           const SizedBox(height: Insets.md),
@@ -55,13 +58,7 @@ class SettingsPage extends ConsumerWidget {
                 title: Text('Appearance'.tr),
                 subtitle: Text(label.tr),
                 trailing: const Icon(LucideIcons.chevronRight),
-                onTap: () => showModalBottomSheet<void>(
-                  context: context,
-                  useRootNavigator: true,
-                  isScrollControlled: true,
-                  showDragHandle: true,
-                  builder: (_) => const _ThemeSheet(),
-                ),
+                onTap: () => showAppSheet<void>(context, const _ThemeSheet()),
               ),
               ListTile(
                 leading: const Icon(LucideIcons.languages),

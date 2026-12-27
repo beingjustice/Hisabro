@@ -1,15 +1,16 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
+
+import '../../../core/widgets/top_bar.dart';
+
+import '../../../core/widgets/glass.dart';
 
 import '../../../app/providers.dart';
+import '../../../core/documents/share_document.dart';
 import '../../../core/money/money.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/async_view.dart';
@@ -55,13 +56,8 @@ class _ReportPageState extends ConsumerState<ReportPage> {
   ) async {
     setState(() => _busy = true);
     try {
-      final folder = await getTemporaryDirectory();
       final name = 'Hisabro-${DateFormat('yyyy-MM').format(_month)}.$extension';
-      final file = File(p.join(folder.path, name));
-      await file.writeAsBytes(await build(), flush: true);
-      await SharePlus.instance.share(
-        ShareParams(files: [XFile(file.path, mimeType: mimeType)]),
-      );
+      await shareDocument(name, mimeType, await build());
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -74,8 +70,8 @@ class _ReportPageState extends ConsumerState<ReportPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text('Report'.tr)),
+  Widget build(BuildContext context) => GlassScaffold(
+    appBar: TopBar(title: Text('Report'.tr)),
     body: SafeArea(
       child: AsyncView(
         value: ref.watch(transactionsProvider),

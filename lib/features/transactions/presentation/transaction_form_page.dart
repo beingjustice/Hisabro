@@ -5,6 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/segments.dart';
+import '../../../core/widgets/top_bar.dart';
+import '../../../core/widgets/wheels.dart';
+
+import '../../../core/widgets/glass.dart';
 import '../../../app/providers.dart';
 import '../../../core/money/money.dart';
 import '../../../core/theme/app_theme.dart';
@@ -172,11 +177,11 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
   }
 
   Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _date,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(DateTime.now().year + 1, 12, 31),
+    final picked = await pickDate(
+      context,
+      initial: _date,
+      first: DateTime(2000),
+      last: DateTime(DateTime.now().year + 1, 12, 31),
     );
     if (picked == null) return;
     setState(
@@ -191,8 +196,8 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
+  Widget build(BuildContext context) => GlassScaffold(
+    appBar: TopBar(
       title: Text(switch ((_existing, _type)) {
         (null, TransactionType.transfer) => 'Transfer'.tr,
         (null, TransactionType.returned) => 'Return money'.tr,
@@ -201,7 +206,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       }),
       actions: [
         if (_existing case final existing?)
-          IconButton(
+          BarButton(
             tooltip: 'Delete'.tr,
             onPressed: _busy ? null : () => _delete(existing.id),
             icon: const Icon(LucideIcons.trash2),
@@ -235,22 +240,20 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
         .firstOrNull;
     const gap = SizedBox(height: Insets.md);
     return SafeArea(
+      top: false,
       child: Column(
         children: [
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(Insets.md),
+            child: PageList(
               children: [
                 if (!isTransfer && !isReturn) ...[
-                  SegmentedButton<TransactionType>(
-                    showSelectedIcon: false,
-                    segments: [
-                      for (final t in TransactionType.inSpace)
-                        ButtonSegment(value: t, label: Text(t.label)),
+                  Segments<TransactionType>(
+                    options: [
+                      for (final t in TransactionType.inSpace) (t, t.label),
                     ],
-                    selected: {_type},
-                    onSelectionChanged: (s) => setState(() {
-                      _type = s.first;
+                    value: _type,
+                    onChanged: (v) => setState(() {
+                      _type = v;
                       _categoryId = null;
                       _error = null;
                     }),

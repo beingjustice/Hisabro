@@ -338,6 +338,43 @@ void main() {
     }
   });
 
+  test('bazar lists with their own names stay apart', () async {
+    final a = await phone();
+    final b = await phone();
+    final day = DateTime(2026, 5, 10);
+    for (final (x, names) in [
+      (a, ['', 'Morning']),
+      (b, ['Morning', 'Evening']),
+    ]) {
+      await x.earn(1000);
+      final shopping = DriftShoppingRepository(x.db);
+      final space = await x.db.defaultSpaceId();
+      for (final name in names) {
+        await shopping.saveItem(
+          await shopping.createList(space, day, name: name),
+          const ShoppingItem(
+            name: 'Rice',
+            quantityMilli: 1000,
+            unit: ShoppingUnit.kg,
+            unitPriceMinor: 100,
+          ),
+        );
+      }
+    }
+    await a.service.sync(cloud);
+    await b.service.sync(cloud);
+    await a.service.sync(cloud);
+    for (final x in [a, b]) {
+      final lists = await DriftShoppingRepository(x.db)
+          .listsOn(await x.db.defaultSpaceId(), day);
+      expect(
+        {for (final l in lists) l.name: (l.itemCount, l.totalMinor)},
+        {null: (1, 100), 'Morning': (2, 200), 'Evening': (1, 100)},
+      );
+      expect(await x.total(), 1600);
+    }
+  });
+
   test('damaged, newer and unreachable backups lose nothing', () async {
     final a = await phone();
     await a.earn(40);

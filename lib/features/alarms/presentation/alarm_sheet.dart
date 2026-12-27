@@ -7,6 +7,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/sheets.dart';
+import '../../../core/widgets/wheels.dart';
 import '../domain/alarm.dart';
 import 'alarm_form.dart';
 
@@ -217,8 +218,13 @@ class _AlarmRow extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
       ),
       trailing: selected == null
-          ? Switch(value: alarm.isOn, onChanged: onTurn)
-          : Checkbox(value: selected, onChanged: (_) => onTap()),
+          ? Switch.adaptive(value: alarm.isOn, onChanged: onTurn)
+          : Checkbox.adaptive(
+              activeColor: theme.colorScheme.primary,
+              shape: const CircleBorder(),
+              value: selected,
+              onChanged: (_) => onTap(),
+            ),
       onTap: onTap,
       onLongPress: onLongPress,
     );

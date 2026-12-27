@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'glass.dart';
 import '../../features/transactions/domain/not_enough_money.dart';
 import '../theme/app_theme.dart';
 import '../l10n/l10n.dart';
@@ -10,9 +11,43 @@ Future<T?> showAppSheet<T>(BuildContext context, Widget child) =>
       useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
-      showDragHandle: true,
-      builder: (_) => child,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.32),
+      builder: (_) => _GlassSheet(child: child),
     );
+
+/// Floats a little above the edges of the screen.
+class _GlassSheet extends StatelessWidget {
+  const _GlassSheet({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(Insets.sm),
+    child: Glass(
+      borderRadius: BorderRadius.circular(36),
+      // Forms must stay easy to read over anything.
+      opacity: 0.84,
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 36,
+            height: 5,
+            margin: const EdgeInsets.only(top: Insets.sm, bottom: Insets.sm),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.outline,
+              borderRadius: BorderRadius.circular(3),
+            ),
+          ),
+          Flexible(child: child),
+        ],
+      ),
+    ),
+  );
+}
 
 /// Layout and form shared by every bottom sheet that takes input.
 class SheetForm extends StatelessWidget {
@@ -44,16 +79,16 @@ class SheetForm extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Insets.md,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
+            SizedBox(
+              height: 44,
+              child: NavigationToolbar(
+                middle: Text(
+                  title,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
-                ?action,
-              ],
+                trailing: action,
+              ),
             ),
             ...children,
           ],
@@ -98,9 +133,15 @@ class NameField extends StatelessWidget {
 /// Validates the surrounding form, runs [onSubmit] once at a time and shows
 /// a message when it fails.
 class SubmitButton extends StatefulWidget {
-  const SubmitButton({super.key, required this.label, required this.onSubmit});
+  const SubmitButton({
+    super.key,
+    required this.label,
+    this.isSecondary = false,
+    required this.onSubmit,
+  });
 
   final String label;
+  final bool isSecondary;
   final Future<void> Function()? onSubmit;
 
   @override
@@ -136,21 +177,107 @@ class _SubmitButtonState extends State<SubmitButton> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: Insets.sm,
-    children: [
-      if (_error case final error?)
-        Text(
-          error,
-          style: TextStyle(color: Theme.of(context).colorScheme.error),
+  Widget build(BuildContext context) {
+    final onPressed = _busy || widget.onSubmit == null ? null : _submit;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Insets.sm,
+      children: [
+        if (_error case final error?)
+          Text(
+            error,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        if (widget.isSecondary)
+          OutlinedButton(onPressed: onPressed, child: Text(widget.label))
+        else
+          FilledButton(onPressed: onPressed, child: Text(widget.label)),
+      ],
+    );
+  }
+}
+
+/// Asks a question in the middle of the screen. False when closed.
+Future<bool> ask(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String yes,
+  bool isDestructive = false,
+}) async {
+  final answer = await showDialog<bool>(
+    context: context,
+    barrierColor: Colors.black.withValues(alpha: 0.32),
+    builder: (context) {
+      final theme = Theme.of(context);
+      final scheme = theme.colorScheme;
+      Widget button(String label, bool answer, Color color, Color text) =>
+          Expanded(
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 50),
+                backgroundColor: color,
+                foregroundColor: text,
+              ),
+              onPressed: () => Navigator.pop(context, answer),
+              child: Text(label),
+            ),
+          );
+      return Dialog(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        insetPadding: const EdgeInsets.all(40),
+        child: Glass(
+          borderRadius: BorderRadius.circular(34),
+          opacity: 0.84,
+          child: Padding(
+            padding: const EdgeInsets.all(Insets.md),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(Insets.sm),
+                  child: Text(title, style: theme.textTheme.titleLarge),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
+                  child: Text(
+                    message,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: Insets.lg),
+                Row(
+                  spacing: Insets.sm,
+                  children: [
+                    button(
+                      'Cancel'.tr,
+                      false,
+                      scheme.onSurface.withValues(alpha: 0.08),
+                      scheme.onSurface,
+                    ),
+                    if (isDestructive)
+                      button(
+                        yes,
+                        true,
+                        scheme.error.withValues(alpha: 0.14),
+                        scheme.error,
+                      )
+                    else
+                      button(yes, true, scheme.primary, scheme.onPrimary),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ),
-      FilledButton(
-        onPressed: _busy || widget.onSubmit == null ? null : _submit,
-        child: Text(widget.label),
-      ),
-    ],
+      );
+    },
   );
+  return answer ?? false;
 }
 
 /// Asks before deleting, then runs [onDelete]. Returns whether it was deleted.
@@ -160,24 +287,14 @@ Future<bool> confirmDelete(
   required String message,
   required Future<void> Function() onDelete,
 }) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: Text('Cancel'.tr),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: Text('Delete'.tr),
-        ),
-      ],
-    ),
+  final confirmed = await ask(
+    context,
+    title: title,
+    message: message,
+    yes: 'Delete'.tr,
+    isDestructive: true,
   );
-  if (confirmed != true) return false;
+  if (!confirmed) return false;
   try {
     await onDelete();
     return true;

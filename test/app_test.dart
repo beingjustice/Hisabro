@@ -6,6 +6,7 @@ import 'package:hisabro/app/app.dart';
 import 'package:hisabro/app/providers.dart';
 import 'package:hisabro/core/database/app_database.dart';
 import 'package:hisabro/core/l10n/l10n.dart';
+import 'package:hisabro/core/widgets/top_bar.dart';
 import 'package:hisabro/features/transactions/presentation/transaction_tile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -107,7 +108,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(total(tester), '৳749.50');
 
-      await tester.ensureVisible(find.widgetWithText(TransactionTile, 'Food'));
+      await Scrollable.ensureVisible(
+        tester.element(find.widgetWithText(TransactionTile, 'Food')),
+        alignment: 0.5,
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(TransactionTile, 'Food'));
       await tester.pumpAndSettle();
@@ -174,7 +178,7 @@ void main() {
     (tester) => withApp(tester, () async {
       await tester.tap(find.text('Lending'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('New'));
+      await tester.tap(find.byTooltip('New'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('person')), 'Rahim');
       await tester.enterText(find.byKey(const Key('debt-amount')), '500');
@@ -261,6 +265,28 @@ void main() {
       expect(text('list-total'), '৳200');
 
       expect(find.text('Paid from'), findsOneWidget);
+
+      // A second list for the same day, and both can be printed together.
+      await tap(find.byType(MoreButton));
+      await tap(find.text('New list for this day'));
+      await tester.enterText(find.byKey(const Key('list-name')), 'Evening');
+      await tap(find.text('Make list'));
+      expect(find.textContaining('Evening · '), findsOneWidget);
+      await tap(find.text('Add item'));
+      await tester.enterText(find.byKey(const Key('item-name')), 'Tea');
+      await tap(find.text('Add to list'));
+      await tap(find.text('Done'));
+      await tap(find.byTooltip('Print or share'));
+      expect(find.text('Print'), findsOneWidget);
+      await tap(find.text('Whole day'));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tap(find.text("Today's bazar"));
+      expect(find.text('Evening'), findsOneWidget);
+      await tap(find.text('Bazar').last);
+      expect(text('list-total'), '৳200');
       await tester.pageBack();
       await tester.pumpAndSettle();
       // An added space can spend before it has income.
@@ -295,7 +321,7 @@ void main() {
 
       // The expense opens its list, not the plain form.
       final tile = find.widgetWithText(TransactionTile, 'Groceries');
-      await tester.ensureVisible(tile);
+      await Scrollable.ensureVisible(tester.element(tile), alignment: 0.5);
       await tester.pumpAndSettle();
       await tap(tile);
       expect(text('list-total'), '৳200');
@@ -305,7 +331,7 @@ void main() {
       // Only the spaces the user made can be deleted.
       await tap(find.text('Spaces'));
       await tap(find.text('Personal'));
-      await tap(find.byType(PopupMenuButton<VoidCallback>));
+      await tap(find.byType(MoreButton));
       expect(find.text('Edit space'), findsOneWidget);
       expect(find.text('Delete'), findsNothing);
       await tester.tapAt(const Offset(10, 400));
@@ -317,7 +343,7 @@ void main() {
     'pays a monthly bill and saves towards a goal',
     (tester) => withApp(tester, () async {
       Future<void> tap(Finder finder) async {
-        await tester.ensureVisible(finder);
+        await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
         await tester.tap(finder);
         await tester.pumpAndSettle();
       }
@@ -329,7 +355,7 @@ void main() {
       await tester.pumpAndSettle();
       await tap(find.text('Home'));
       await tap(find.text('Bills'));
-      await tap(find.text('New bill'));
+      await tap(find.byTooltip('New bill'));
       await tester.enterText(find.byKey(const Key('bill-name')), 'Internet');
       await tester.enterText(find.byKey(const Key('bill-amount')), '1000');
       await tap(find.text('Save bill'));
@@ -343,7 +369,7 @@ void main() {
       expect(total(tester), '৳4,000');
 
       await tap(find.text('Savings'));
-      await tap(find.text('New goal'));
+      await tap(find.byTooltip('New goal'));
       await tester.enterText(find.byKey(const Key('goal-name')), 'Eid');
       await tester.enterText(find.byKey(const Key('goal-target')), '4000');
       await tap(find.text('Save goal'));

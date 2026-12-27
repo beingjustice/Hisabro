@@ -2,12 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/top_bar.dart';
+
+import '../../../core/widgets/glass.dart';
 import '../../../app/providers.dart';
 import '../../../core/money/money.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/amount_field.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/cards.dart';
+import '../../../core/widgets/sheets.dart';
 import '../../transactions/presentation/transaction_tile.dart';
 import '../domain/budget.dart';
 import '../../../core/l10n/l10n.dart';
@@ -16,15 +20,14 @@ class BudgetsPage extends ConsumerWidget {
   const BudgetsPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(
+  Widget build(BuildContext context, WidgetRef ref) => GlassScaffold(
+    appBar: TopBar(
       title: Text('${'Budgets'.tr} · ${formatDate('MMMM', DateTime.now())}'),
     ),
     body: AsyncView(
       value: ref.watch(budgetsProvider),
       onRetry: () => ref.invalidate(budgetsProvider),
-      builder: (budgets) => ListView(
-        padding: const EdgeInsets.all(Insets.md),
+      builder: (budgets) => PageList(
         children: [
           CardGroup(
             children: [for (final b in budgets) _BudgetTile(budget: b)],
@@ -47,13 +50,7 @@ class _BudgetTile extends StatelessWidget {
     final limit = budget.limitMinor;
     final over = limit != null && spent > limit;
     return ListTile(
-      onTap: () => showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        showDragHandle: true,
-        builder: (_) => _LimitSheet(budget: budget),
-      ),
+      onTap: () => showAppSheet<void>(context, _LimitSheet(budget: budget)),
       leading: IconBadge(icon: categoryIcon(budget.category.iconKey)),
       title: Text(budget.category.name.trName),
       subtitle: limit == null

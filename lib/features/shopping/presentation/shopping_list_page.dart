@@ -3,6 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/top_bar.dart';
+
+import '../../../core/widgets/glass.dart';
 import '../../../app/providers.dart';
 import '../../../core/money/money.dart';
 import '../../../core/theme/app_theme.dart';
@@ -12,6 +15,7 @@ import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/select_field.dart';
 import '../../accounts/presentation/account_field.dart';
 import '../domain/shopping.dart';
+import 'list_sheets.dart';
 import '../../../core/l10n/l10n.dart';
 
 class ShoppingListPage extends ConsumerWidget {
@@ -23,29 +27,45 @@ class ShoppingListPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final list = ref.watch(shoppingListProvider(id));
     final items = ref.watch(shoppingItemsProvider(id));
-    return Scaffold(
-      appBar: AppBar(
+    return GlassScaffold(
+      appBar: TopBar(
         title: Text(switch (list.value) {
           null => 'Bazar'.tr,
-          final l => '${l.spaceName.trName} · ${formatDate('d MMM', l.day)}',
+          final l =>
+            '${l.name ?? l.spaceName.trName} · ${formatDate('d MMM', l.day)}',
         }),
         actions: [
-          IconButton(
-            tooltip: 'Delete list'.tr,
-            icon: const Icon(LucideIcons.trash2),
-            onPressed: () async {
-              final deleted = await confirmDelete(
-                context,
-                title: 'Delete this list?'.tr,
-                message:
-                    'All its items are removed, and its cost goes back into your '
-                            'balance.'
-                        .tr,
-                onDelete: () =>
-                    ref.read(shoppingRepositoryProvider).deleteList(id),
-              );
-              if (deleted && context.mounted) context.pop();
-            },
+          BarButton(
+            tooltip: 'Print or share'.tr,
+            icon: const Icon(LucideIcons.printer),
+            onPressed: (items.value?.isEmpty ?? true) || list.value == null
+                ? null
+                : () => _print(context, ref, list.value!),
+          ),
+          MoreButton(
+            actions: [
+              if (list.value case final list?) ...[
+                MenuAction(
+                  'New list for this day'.tr,
+                  LucideIcons.plus,
+                  () => _addList(context, list),
+                ),
+                MenuAction(
+                  'List name'.tr,
+                  LucideIcons.pencil,
+                  () => showAppSheet<String>(
+                    context,
+                    ListSheet.rename(list: list),
+                  ),
+                ),
+              ],
+              MenuAction(
+                'Delete list'.tr,
+                LucideIcons.trash2,
+                () => _delete(context, ref),
+                isDestructive: true,
+              ),
+            ],
           ),
         ],
       ),
@@ -55,6 +75,50 @@ class ShoppingListPage extends ConsumerWidget {
         builder: (items) => _content(context, ref, items, list.value),
       ),
     );
+  }
+
+  Future<void> _print(
+    BuildContext context,
+    WidgetRef ref,
+    ShoppingList list,
+  ) async {
+    final onDay = await ref
+        .read(shoppingRepositoryProvider)
+        .listsOn(list.spaceId, list.day);
+    if (!context.mounted) return;
+    await showAppSheet<void>(
+      context,
+      PrintSheet(
+        list: list,
+        onDay: [
+          for (final l in onDay)
+            if (l.itemCount > 0) l,
+        ],
+      ),
+    );
+  }
+
+  Future<void> _addList(BuildContext context, ShoppingList list) async {
+    final id = await showAppSheet<String>(
+      context,
+      ListSheet.create(spaceId: list.spaceId, day: list.day),
+    );
+    if (id != null && context.mounted) {
+      context.pushReplacement('/bazar-list/$id');
+    }
+  }
+
+  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    final deleted = await confirmDelete(
+      context,
+      title: 'Delete this list?'.tr,
+      message:
+          'All its items are removed, and its cost goes back into your '
+                  'balance.'
+              .tr,
+      onDelete: () => ref.read(shoppingRepositoryProvider).deleteList(id),
+    );
+    if (deleted && context.mounted) context.pop();
   }
 
   Widget _content(
@@ -93,6 +157,7 @@ class ShoppingListPage extends ConsumerWidget {
       ],
     );
     return SafeArea(
+      top: false,
       child: Column(
         children: [
           Expanded(
@@ -105,8 +170,7 @@ class ShoppingListPage extends ConsumerWidget {
                                 'price.'
                             .tr,
                   )
-                : ListView(
-                    padding: const EdgeInsets.all(Insets.md),
+                : PageList(
                     children: [
                       section('To buy'.tr, items.where((i) => !i.isBought)),
                       section('Bought'.tr, items.where((i) => i.isBought)),

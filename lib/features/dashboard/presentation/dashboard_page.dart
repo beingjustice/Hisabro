@@ -3,6 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/top_bar.dart';
+
+import '../../../core/widgets/glass.dart';
 import '../../../app/providers.dart';
 import '../../../core/money/money.dart';
 import '../../../core/theme/app_theme.dart';
@@ -21,15 +24,17 @@ class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: const Text('Hisabro')),
+  Widget build(BuildContext context, WidgetRef ref) => GlassScaffold(
+    appBar: TopBar(title: const Text('Hisabro')),
     body: AsyncView(
       value: ref.watch(spacesProvider),
       onRetry: () => ref.invalidate(spacesProvider),
       builder: (allSpaces) => AsyncView(
         value: ref.watch(transactionsProvider),
         onRetry: () => ref.invalidate(transactionsProvider),
-        builder: (entries) => _content(context, allSpaces, entries),
+        builder: (entries) => Builder(
+          builder: (context) => _content(context, allSpaces, entries),
+        ),
       ),
     ),
   );
@@ -49,11 +54,9 @@ class DashboardPage extends ConsumerWidget {
     final personal = allSpaces.where((s) => s.isDefault).firstOrNull;
     const gap = SizedBox(height: Insets.md);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        Insets.md,
-        Insets.sm,
-        Insets.md,
-        Insets.lg,
+      padding: PageList.inset(
+        context,
+        const EdgeInsets.fromLTRB(Insets.md, Insets.sm, Insets.md, Insets.lg),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

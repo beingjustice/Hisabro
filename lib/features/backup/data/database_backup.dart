@@ -114,7 +114,7 @@ SELECT (SELECT COUNT(*) FROM transactions) + (SELECT COUNT(*) FROM debts)
           );
         }
         await _keepOneBudgetEach(now);
-        await _keepOneListADay(now);
+        await _joinSameLists(now);
       });
     });
     // Only for real changes, because each one starts another backup.
@@ -212,12 +212,12 @@ WHERE deleted_at IS NULL AND EXISTS (SELECT 1 FROM budgets b
     [now],
   );
 
-  /// Two phones may each have started a list for the same day. Their items move
-  /// to one list with one expense.
-  Future<void> _keepOneListADay(int now) async {
+  /// Two phones may each have started the list for a day. Their items move to
+  /// one list with one expense. Lists with different names stay apart.
+  Future<void> _joinSameLists(int now) async {
     final doubles = await customSelect('''
-SELECT space_id, day, MIN(id) AS id FROM shopping_lists
-WHERE deleted_at IS NULL GROUP BY space_id, day HAVING COUNT(*) > 1
+SELECT space_id, day, name, MIN(id) AS id FROM shopping_lists
+WHERE deleted_at IS NULL GROUP BY space_id, day, name HAVING COUNT(*) > 1
 ''').get();
     for (final d in doubles) {
       final id = d.read<String>('id');
@@ -225,11 +225,13 @@ WHERE deleted_at IS NULL GROUP BY space_id, day HAVING COUNT(*) > 1
         '''
 SELECT l.id, t.id AS expense FROM shopping_lists l
 LEFT JOIN transactions t ON t.id = l.transaction_id AND t.deleted_at IS NULL
-WHERE l.deleted_at IS NULL AND l.space_id = ? AND l.day = ? ORDER BY l.id
+WHERE l.deleted_at IS NULL AND l.space_id = ? AND l.day = ? AND l.name IS ?
+ORDER BY l.id
 ''',
         variables: [
           Variable(d.read<String>('space_id')),
           Variable(d.read<int>('day')),
+          Variable(d.readNullable<String>('name')),
         ],
       ).get();
       final expenses = [

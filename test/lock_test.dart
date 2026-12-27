@@ -274,7 +274,10 @@ void main() {
       enabled: false,
       body: (_) async {
         Future<void> tap(Finder finder) async {
-          await tester.ensureVisible(finder);
+          await Scrollable.ensureVisible(
+            tester.element(finder),
+            alignment: 0.5,
+          );
           await tester.tap(finder);
           await tester.pumpAndSettle();
         }
@@ -345,7 +348,10 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Home'));
         await tester.pumpAndSettle();
-        await tester.ensureVisible(find.text('Report'));
+        await Scrollable.ensureVisible(
+          tester.element(find.text('Report')),
+          alignment: 0.5,
+        );
         await tester.pumpAndSettle();
         await tester.tap(find.text('Report'));
         await tester.pumpAndSettle();

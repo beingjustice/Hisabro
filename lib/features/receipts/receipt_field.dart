@@ -4,6 +4,9 @@ import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/top_bar.dart';
+
+import '../../core/widgets/glass.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/sheets.dart';
 import '../../core/l10n/l10n.dart';
@@ -99,8 +102,8 @@ class ReceiptField extends StatelessWidget {
       ),
       onTap: () => Navigator.of(context, rootNavigator: true).push(
         MaterialPageRoute<void>(
-          builder: (_) => Scaffold(
-            appBar: AppBar(title: Text('Receipt'.tr)),
+          builder: (_) => GlassScaffold(
+            appBar: TopBar(title: Text('Receipt'.tr)),
             body: Padding(
               padding: const EdgeInsets.all(Insets.sm),
               child: InteractiveViewer(

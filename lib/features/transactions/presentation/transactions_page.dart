@@ -2,6 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/top_bar.dart';
+
+import '../../../core/widgets/glass.dart';
 import '../../../app/providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/async_view.dart';
@@ -29,11 +32,12 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
   int _filter = 0;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text('Activity'.tr)),
-    body: Column(
-      children: [
-        SingleChildScrollView(
+  Widget build(BuildContext context) => GlassScaffold(
+    appBar: TopBar(
+      title: Text('Activity'.tr),
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(56),
+        child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: Insets.md),
           child: Row(
@@ -49,18 +53,16 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
             ],
           ),
         ),
-        Expanded(
-          child: AsyncView(
-            value: ref.watch(transactionsProvider),
-            onRetry: () => ref.invalidate(transactionsProvider),
-            builder: _list,
-          ),
-        ),
-      ],
+      ),
+    ),
+    body: AsyncView(
+      value: ref.watch(transactionsProvider),
+      onRetry: () => ref.invalidate(transactionsProvider),
+      builder: (all) => Builder(builder: (context) => _list(context, all)),
     ),
   );
 
-  Widget _list(List<TransactionEntry> all) {
+  Widget _list(BuildContext context, List<TransactionEntry> all) {
     final entries = [
       for (final e in all)
         if (_filters[_filter].$2.contains(e.type)) e,
@@ -81,7 +83,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
       days.last.add(e);
     }
     return ListView.builder(
-      padding: const EdgeInsets.all(Insets.md),
+      padding: PageList.inset(context, const EdgeInsets.all(Insets.md)),
       itemCount: days.length,
       itemBuilder: (context, i) => Padding(
         padding: const EdgeInsets.only(bottom: Insets.md),

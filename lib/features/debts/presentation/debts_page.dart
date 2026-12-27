@@ -3,6 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/top_bar.dart';
+import '../../../core/widgets/segments.dart';
+
+import '../../../core/widgets/glass.dart';
 import '../../../app/providers.dart';
 import '../../../core/money/money.dart';
 import '../../../core/theme/app_theme.dart';
@@ -17,20 +21,17 @@ class DebtsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => DefaultTabController(
     length: 2,
-    child: Scaffold(
-      appBar: AppBar(
+    child: GlassScaffold(
+      appBar: TopBar(
         title: Text('Lend & borrow'.tr),
-        bottom: TabBar(
-          tabs: [
-            Tab(text: "You'll get".tr),
-            Tab(text: 'You owe'.tr),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/debts/new'),
-        icon: const Icon(LucideIcons.plus),
-        label: Text('New'.tr),
+        bottom: SegmentTabs(labels: ["You'll get".tr, 'You owe'.tr]),
+        actions: [
+          BarButton(
+            tooltip: 'New'.tr,
+            icon: const Icon(LucideIcons.plus),
+            onPressed: () => context.push('/debts/new'),
+          ),
+        ],
       ),
       body: AsyncView(
         value: ref.watch(debtsProvider),
@@ -71,7 +72,7 @@ class _DebtList extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final total = debts.fold(0, (sum, d) => sum + d.outstandingMinor);
-    return ListView(
+    return PageList(
       padding: const EdgeInsets.fromLTRB(Insets.md, 0, Insets.md, 96),
       children: [
         Padding(

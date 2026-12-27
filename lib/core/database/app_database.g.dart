@@ -3353,6 +3353,19 @@ class $ShoppingListsTable extends ShoppingLists
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 60,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _transactionIdMeta = const VerificationMeta(
     'transactionId',
   );
@@ -3375,6 +3388,7 @@ class $ShoppingListsTable extends ShoppingLists
     pendingSync,
     spaceId,
     day,
+    name,
     transactionId,
   ];
   @override
@@ -3433,6 +3447,12 @@ class $ShoppingListsTable extends ShoppingLists
     } else if (isInserting) {
       context.missing(_dayMeta);
     }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    }
     if (data.containsKey('transaction_id')) {
       context.handle(
         _transactionIdMeta,
@@ -3475,6 +3495,10 @@ class $ShoppingListsTable extends ShoppingLists
         DriftSqlType.dateTime,
         data['${effectivePrefix}day'],
       )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      ),
       transactionId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}transaction_id'],
@@ -3495,6 +3519,9 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
   final bool pendingSync;
   final String spaceId;
   final DateTime day;
+
+  /// Tells apart the lists of one day. The usual list of a day has none.
+  final String? name;
   final String? transactionId;
   const ShoppingListRow({
     required this.id,
@@ -3503,6 +3530,7 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
     required this.pendingSync,
     required this.spaceId,
     required this.day,
+    this.name,
     this.transactionId,
   });
   @override
@@ -3516,6 +3544,9 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
     map['pending_sync'] = Variable<bool>(pendingSync);
     map['space_id'] = Variable<String>(spaceId);
     map['day'] = Variable<DateTime>(day);
+    if (!nullToAbsent || name != null) {
+      map['name'] = Variable<String>(name);
+    }
     if (!nullToAbsent || transactionId != null) {
       map['transaction_id'] = Variable<String>(transactionId);
     }
@@ -3532,6 +3563,7 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
       pendingSync: Value(pendingSync),
       spaceId: Value(spaceId),
       day: Value(day),
+      name: name == null && nullToAbsent ? const Value.absent() : Value(name),
       transactionId: transactionId == null && nullToAbsent
           ? const Value.absent()
           : Value(transactionId),
@@ -3550,6 +3582,7 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
       pendingSync: serializer.fromJson<bool>(json['pendingSync']),
       spaceId: serializer.fromJson<String>(json['spaceId']),
       day: serializer.fromJson<DateTime>(json['day']),
+      name: serializer.fromJson<String?>(json['name']),
       transactionId: serializer.fromJson<String?>(json['transactionId']),
     );
   }
@@ -3563,6 +3596,7 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
       'pendingSync': serializer.toJson<bool>(pendingSync),
       'spaceId': serializer.toJson<String>(spaceId),
       'day': serializer.toJson<DateTime>(day),
+      'name': serializer.toJson<String?>(name),
       'transactionId': serializer.toJson<String?>(transactionId),
     };
   }
@@ -3574,6 +3608,7 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
     bool? pendingSync,
     String? spaceId,
     DateTime? day,
+    Value<String?> name = const Value.absent(),
     Value<String?> transactionId = const Value.absent(),
   }) => ShoppingListRow(
     id: id ?? this.id,
@@ -3582,6 +3617,7 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
     pendingSync: pendingSync ?? this.pendingSync,
     spaceId: spaceId ?? this.spaceId,
     day: day ?? this.day,
+    name: name.present ? name.value : this.name,
     transactionId: transactionId.present
         ? transactionId.value
         : this.transactionId,
@@ -3596,6 +3632,7 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
           : this.pendingSync,
       spaceId: data.spaceId.present ? data.spaceId.value : this.spaceId,
       day: data.day.present ? data.day.value : this.day,
+      name: data.name.present ? data.name.value : this.name,
       transactionId: data.transactionId.present
           ? data.transactionId.value
           : this.transactionId,
@@ -3611,6 +3648,7 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
           ..write('pendingSync: $pendingSync, ')
           ..write('spaceId: $spaceId, ')
           ..write('day: $day, ')
+          ..write('name: $name, ')
           ..write('transactionId: $transactionId')
           ..write(')'))
         .toString();
@@ -3624,6 +3662,7 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
     pendingSync,
     spaceId,
     day,
+    name,
     transactionId,
   );
   @override
@@ -3636,6 +3675,7 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
           other.pendingSync == this.pendingSync &&
           other.spaceId == this.spaceId &&
           other.day == this.day &&
+          other.name == this.name &&
           other.transactionId == this.transactionId);
 }
 
@@ -3646,6 +3686,7 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingListRow> {
   final Value<bool> pendingSync;
   final Value<String> spaceId;
   final Value<DateTime> day;
+  final Value<String?> name;
   final Value<String?> transactionId;
   final Value<int> rowid;
   const ShoppingListsCompanion({
@@ -3655,6 +3696,7 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingListRow> {
     this.pendingSync = const Value.absent(),
     this.spaceId = const Value.absent(),
     this.day = const Value.absent(),
+    this.name = const Value.absent(),
     this.transactionId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3665,6 +3707,7 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingListRow> {
     this.pendingSync = const Value.absent(),
     required String spaceId,
     required DateTime day,
+    this.name = const Value.absent(),
     this.transactionId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -3678,6 +3721,7 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingListRow> {
     Expression<bool>? pendingSync,
     Expression<String>? spaceId,
     Expression<DateTime>? day,
+    Expression<String>? name,
     Expression<String>? transactionId,
     Expression<int>? rowid,
   }) {
@@ -3688,6 +3732,7 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingListRow> {
       if (pendingSync != null) 'pending_sync': pendingSync,
       if (spaceId != null) 'space_id': spaceId,
       if (day != null) 'day': day,
+      if (name != null) 'name': name,
       if (transactionId != null) 'transaction_id': transactionId,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3700,6 +3745,7 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingListRow> {
     Value<bool>? pendingSync,
     Value<String>? spaceId,
     Value<DateTime>? day,
+    Value<String?>? name,
     Value<String?>? transactionId,
     Value<int>? rowid,
   }) {
@@ -3710,6 +3756,7 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingListRow> {
       pendingSync: pendingSync ?? this.pendingSync,
       spaceId: spaceId ?? this.spaceId,
       day: day ?? this.day,
+      name: name ?? this.name,
       transactionId: transactionId ?? this.transactionId,
       rowid: rowid ?? this.rowid,
     );
@@ -3736,6 +3783,9 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingListRow> {
     if (day.present) {
       map['day'] = Variable<DateTime>(day.value);
     }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
     if (transactionId.present) {
       map['transaction_id'] = Variable<String>(transactionId.value);
     }
@@ -3754,6 +3804,7 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingListRow> {
           ..write('pendingSync: $pendingSync, ')
           ..write('spaceId: $spaceId, ')
           ..write('day: $day, ')
+          ..write('name: $name, ')
           ..write('transactionId: $transactionId, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -8897,6 +8948,7 @@ typedef $$ShoppingListsTableCreateCompanionBuilder =
       Value<bool> pendingSync,
       required String spaceId,
       required DateTime day,
+      Value<String?> name,
       Value<String?> transactionId,
       Value<int> rowid,
     });
@@ -8908,6 +8960,7 @@ typedef $$ShoppingListsTableUpdateCompanionBuilder =
       Value<bool> pendingSync,
       Value<String> spaceId,
       Value<DateTime> day,
+      Value<String?> name,
       Value<String?> transactionId,
       Value<int> rowid,
     });
@@ -9007,6 +9060,11 @@ class $$ShoppingListsTableFilterComposer
 
   ColumnFilters<DateTime> get day => $composableBuilder(
     column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9116,6 +9174,11 @@ class $$ShoppingListsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ShoppingSpacesTableOrderingComposer get spaceId {
     final $$ShoppingSpacesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -9188,6 +9251,9 @@ class $$ShoppingListsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get day =>
       $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
 
   $$ShoppingSpacesTableAnnotationComposer get spaceId {
     final $$ShoppingSpacesTableAnnotationComposer composer = $composerBuilder(
@@ -9299,6 +9365,7 @@ class $$ShoppingListsTableTableManager
                 Value<bool> pendingSync = const Value.absent(),
                 Value<String> spaceId = const Value.absent(),
                 Value<DateTime> day = const Value.absent(),
+                Value<String?> name = const Value.absent(),
                 Value<String?> transactionId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ShoppingListsCompanion(
@@ -9308,6 +9375,7 @@ class $$ShoppingListsTableTableManager
                 pendingSync: pendingSync,
                 spaceId: spaceId,
                 day: day,
+                name: name,
                 transactionId: transactionId,
                 rowid: rowid,
               ),
@@ -9319,6 +9387,7 @@ class $$ShoppingListsTableTableManager
                 Value<bool> pendingSync = const Value.absent(),
                 required String spaceId,
                 required DateTime day,
+                Value<String?> name = const Value.absent(),
                 Value<String?> transactionId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ShoppingListsCompanion.insert(
@@ -9328,6 +9397,7 @@ class $$ShoppingListsTableTableManager
                 pendingSync: pendingSync,
                 spaceId: spaceId,
                 day: day,
+                name: name,
                 transactionId: transactionId,
                 rowid: rowid,
               ),

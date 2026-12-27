@@ -3,6 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/segments.dart';
+import '../../../core/widgets/top_bar.dart';
+import '../../../core/widgets/wheels.dart';
+
+import '../../../core/widgets/glass.dart';
 import '../../../app/providers.dart';
 import '../../../core/money/money.dart';
 import '../../../core/theme/app_theme.dart';
@@ -69,18 +74,18 @@ class _DebtFormPageState extends ConsumerState<DebtFormPage> {
 
   Future<void> _pickDue() async {
     final now = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _dueAt ?? now,
-      firstDate: DateTime(now.year, now.month, now.day),
-      lastDate: DateTime(now.year + 20),
+    final picked = await pickDate(
+      context,
+      initial: _dueAt ?? now,
+      first: DateTime(now.year, now.month, now.day),
+      last: DateTime(now.year + 20),
     );
     if (picked != null) setState(() => _dueAt = picked);
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text('New lend or borrow'.tr)),
+  Widget build(BuildContext context) => GlassScaffold(
+    appBar: TopBar(title: Text('New lend or borrow'.tr)),
     body: AsyncView(
       value: ref.watch(accountsProvider),
       onRetry: () => ref.invalidate(accountsProvider),
@@ -105,15 +110,12 @@ class _DebtFormPageState extends ConsumerState<DebtFormPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: Insets.md,
                 children: [
-                  SegmentedButton<DebtDirection>(
-                    showSelectedIcon: false,
-                    segments: [
-                      for (final d in DebtDirection.values)
-                        ButtonSegment(value: d, label: Text(d.label)),
+                  Segments<DebtDirection>(
+                    options: [
+                      for (final d in DebtDirection.values) (d, d.label),
                     ],
-                    selected: {_direction},
-                    onSelectionChanged: (s) =>
-                        setState(() => _direction = s.first),
+                    value: _direction,
+                    onChanged: (v) => setState(() => _direction = v),
                   ),
                   TextFormField(
                     key: const Key('person'),

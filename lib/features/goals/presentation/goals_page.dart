@@ -2,6 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/segments.dart';
+import '../../../core/widgets/top_bar.dart';
+
+import '../../../core/widgets/glass.dart';
 import '../../../app/providers.dart';
 import '../../../core/money/money.dart';
 import '../../../core/theme/app_theme.dart';
@@ -16,12 +20,16 @@ class GoalsPage extends ConsumerWidget {
   const GoalsPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: Text('Savings goals'.tr)),
-    floatingActionButton: FloatingActionButton.extended(
-      onPressed: () => showAppSheet<void>(context, const _NewGoalSheet()),
-      icon: const Icon(LucideIcons.plus),
-      label: Text('New goal'.tr),
+  Widget build(BuildContext context, WidgetRef ref) => GlassScaffold(
+    appBar: TopBar(
+      title: Text('Savings goals'.tr),
+      actions: [
+        BarButton(
+          tooltip: 'New goal'.tr,
+          icon: const Icon(LucideIcons.plus),
+          onPressed: () => showAppSheet<void>(context, const _NewGoalSheet()),
+        ),
+      ],
     ),
     body: AsyncView(
       value: ref.watch(goalsProvider),
@@ -32,13 +40,7 @@ class GoalsPage extends ConsumerWidget {
               title: 'No goals yet'.tr,
               message: 'Set money aside for a phone, a trip or Eid.'.tr,
             )
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(
-                Insets.md,
-                Insets.md,
-                Insets.md,
-                96,
-              ),
+          : PageList(
               children: [
                 CardGroup(
                   children: [for (final g in goals) _GoalTile(goal: g)],
@@ -156,14 +158,10 @@ class _GoalSheetState extends ConsumerState<_GoalSheet> {
   Widget build(BuildContext context) => SheetForm(
     title: widget.goal.name,
     children: [
-      SegmentedButton<bool>(
-        showSelectedIcon: false,
-        segments: [
-          ButtonSegment(value: false, label: Text('Add money'.tr)),
-          ButtonSegment(value: true, label: Text('Take out'.tr)),
-        ],
-        selected: {_takeOut},
-        onSelectionChanged: (s) => setState(() => _takeOut = s.first),
+      Segments<bool>(
+        options: [(false, 'Add money'.tr), (true, 'Take out'.tr)],
+        value: _takeOut,
+        onChanged: (v) => setState(() => _takeOut = v),
       ),
       AmountField(
         key: const Key('goal-amount'),

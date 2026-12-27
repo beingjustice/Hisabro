@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
@@ -11,7 +13,7 @@ abstract final class Insets {
 }
 
 abstract final class Corners {
-  static const card = 20.0;
+  static const card = 24.0;
   static const control = 14.0;
   static const badge = 13.0;
 }
@@ -149,7 +151,6 @@ abstract final class AppTheme {
 
   static ThemeData _build(ColorScheme scheme) {
     final control = BorderRadius.circular(Corners.control);
-    final controlShape = RoundedRectangleBorder(borderRadius: control);
     OutlineInputBorder border(Color color, [double width = 1]) =>
         OutlineInputBorder(
           borderRadius: control,
@@ -161,7 +162,13 @@ abstract final class AppTheme {
       fontSize: 15,
       fontWeight: FontWeight.w600,
     );
+    final isLight = scheme.brightness == Brightness.light;
     final base = ThemeData(
+      // iPhone behaviour on every phone: pages slide in, lists bounce, switches
+      // and spinners look like Apple's.
+      platform: TargetPlatform.iOS,
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: scheme.onSurface.withValues(alpha: 0.06),
       colorScheme: scheme,
       fontFamily: fontFamily,
       fontFamilyFallback: fontFallback,
@@ -189,7 +196,11 @@ abstract final class AppTheme {
         ),
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: scheme.surface,
+        // Glass is drawn behind it, see GlassScaffold.
+        backgroundColor: Colors.transparent,
+        systemOverlayStyle: isLight
+            ? SystemUiOverlayStyle.dark
+            : SystemUiOverlayStyle.light,
         foregroundColor: scheme.onSurface,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -198,18 +209,29 @@ abstract final class AppTheme {
           fontFamily: fontFamily,
           fontFamilyFallback: fontFallback,
           color: scheme.onSurface,
-          fontSize: 22,
+          fontSize: 19,
           fontWeight: FontWeight.w600,
         ),
       ),
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) =>
+            const Icon(LucideIcons.chevronLeft, size: 26),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(foregroundColor: scheme.onSurface),
+      ),
       cardTheme: CardThemeData(
-        color: scheme.surfaceContainer,
+        color: scheme.surfaceContainer.withValues(alpha: 0.74),
         elevation: 0,
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Corners.card),
-          side: BorderSide(color: scheme.outlineVariant),
+          side: BorderSide(
+            color: scheme.brightness == Brightness.light
+                ? Colors.white
+                : Colors.white.withValues(alpha: 0.09),
+          ),
         ),
       ),
       listTileTheme: ListTileThemeData(
@@ -248,7 +270,7 @@ abstract final class AppTheme {
         backgroundColor: scheme.surfaceContainer,
         selectedColor: scheme.secondaryContainer,
         side: BorderSide(color: scheme.outlineVariant),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: const StadiumBorder(),
         labelStyle: text.bodyMedium?.copyWith(color: scheme.onSurface),
         secondaryLabelStyle: text.bodyMedium?.copyWith(
           color: scheme.onSecondaryContainer,
@@ -257,22 +279,10 @@ abstract final class AppTheme {
         iconTheme: IconThemeData(color: scheme.onSurfaceVariant, size: 18),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
       ),
-      segmentedButtonTheme: SegmentedButtonThemeData(
-        style: SegmentedButton.styleFrom(
-          backgroundColor: scheme.surfaceContainer,
-          foregroundColor: scheme.onSurfaceVariant,
-          selectedBackgroundColor: scheme.secondaryContainer,
-          selectedForegroundColor: scheme.onSecondaryContainer,
-          side: BorderSide(color: scheme.outlineVariant),
-          shape: controlShape,
-          minimumSize: const Size(0, 48),
-          textStyle: buttonText.copyWith(fontSize: 14),
-        ),
-      ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(54),
-          shape: controlShape,
+          shape: const StadiumBorder(),
           textStyle: buttonText,
         ),
       ),
@@ -281,29 +291,13 @@ abstract final class AppTheme {
           minimumSize: const Size.fromHeight(54),
           backgroundColor: scheme.surfaceContainer,
           side: BorderSide(color: scheme.outlineVariant),
-          shape: controlShape,
+          shape: const StadiumBorder(),
           textStyle: buttonText,
-        ),
-      ),
-      floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: scheme.primary,
-        foregroundColor: scheme.onPrimary,
-        elevation: 0,
-        focusElevation: 0,
-        hoverElevation: 0,
-        highlightElevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      ),
-      bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: scheme.surfaceContainerLow,
-        dragHandleColor: scheme.outline,
-        dragHandleSize: const Size(36, 4),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
       ),
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
+        shape: StadiumBorder(),
       ),
     );
   }

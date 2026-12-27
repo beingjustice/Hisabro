@@ -26,6 +26,25 @@ const bangla = {
   'Hisabro closes by itself to update. Open it again after a few '
           'seconds.':
       'আপডেট হতে Hisabro নিজে থেকে বন্ধ হবে। কয়েক সেকেন্ড পরে আবার খুলুন।',
+  'New bazar list': 'নতুন বাজারের লিস্ট',
+  'List name': 'লিস্টের নাম',
+  'Morning, evening…': 'সকাল, বিকাল…',
+  'You can leave it empty': 'খালিও রাখতে পারেন',
+  'Make list': 'লিস্ট বানান',
+  'Save name': 'নাম সেভ করুন',
+  'New list': 'নতুন লিস্ট',
+  'New list for this day': 'এই দিনের নতুন লিস্ট',
+  'Print or share': 'প্রিন্ট বা শেয়ার',
+  'This list': 'এই লিস্ট',
+  'Whole day': 'পুরো দিন',
+  'Items with quantity, price and total, on A4 paper.':
+      'A4 কাগজে জিনিস, পরিমাণ, দাম ও মোট।',
+  'Print': 'প্রিন্ট করুন',
+  'Share PDF': 'PDF শেয়ার করুন',
+  'This day already has a list with this name':
+      'এই দিনে এই নামের লিস্ট আগেই আছে',
+  'List {number}': 'লিস্ট {number}',
+  'Price': 'দাম',
   'Could not update. Check your internet and try again.':
       'আপডেট হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',
   'Update': 'আপডেট করুন',
@@ -356,7 +375,6 @@ const bangla = {
   'Edit entry': 'হিসাব বদলান',
   'Entry deleted': 'হিসাব মোছা হয়েছে',
   "Today's bazar": 'আজকের বাজার',
-  'Pick a date': 'তারিখ বাছুন',
   'No bazar lists this month.': 'এই মাসে কোনো বাজারের তালিকা নেই।',
   'Empty list': 'খালি তালিকা',
   '{bought} of {total} bought': '{total}টির মধ্যে {bought}টি কেনা',
@@ -458,6 +476,7 @@ const bangla = {
   '{name} should pay you today': 'আজ {name} এর টাকা ফেরত দেওয়ার কথা',
   'Pay {name} today': 'আজ {name} এর টাকা ফেরত দিন',
   'Choose time': 'সময় বাছুন',
+  'Choose date': 'তারিখ বাছুন',
   'OK': 'ঠিক আছে',
   'Alarm': 'অ্যালার্ম',
   'No alarm is on': 'কোনো অ্যালার্ম চালু নেই',

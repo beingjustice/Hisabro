@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/top_bar.dart';
+
+import '../../../core/widgets/glass.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -10,10 +13,10 @@ class PrivacyPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(title: Text('Privacy policy'.tr)),
+    return GlassScaffold(
+      appBar: TopBar(title: Text('Privacy policy'.tr)),
       body: SelectionArea(
-        child: ListView(
+        child: PageList(
           padding: const EdgeInsets.fromLTRB(
             Insets.md,
             Insets.sm,

@@ -75,7 +75,7 @@ abstract class ShoppingSpace with _$ShoppingSpace {
       : null;
 }
 
-/// One day's shopping in one space.
+/// Shopping on one day in one space. A day can have several lists.
 @freezed
 abstract class ShoppingList with _$ShoppingList {
   const ShoppingList._();
@@ -91,6 +91,9 @@ abstract class ShoppingList with _$ShoppingList {
 
     /// Account the bought items were paid from; null while nothing is bought.
     String? accountId,
+
+    /// Tells apart the lists of one day. The usual list of a day has none.
+    String? name,
   }) = _ShoppingList;
 
   bool get isRecorded => accountId != null;
@@ -132,8 +135,20 @@ abstract interface class ShoppingRepository {
   Stream<ShoppingList?> watchList(String listId);
   Stream<List<ShoppingItem>> watchItems(String listId);
 
+  /// The lists of one day, oldest first.
+  Future<List<ShoppingList>> listsOn(String spaceId, DateTime day);
+  Future<List<ShoppingItem>> items(String listId);
+
   /// Returns the id of the space's list for that day, creating it if needed.
+  /// When the day has several, the one without a name comes first.
   Future<String> openDay(String spaceId, DateTime day);
+
+  /// Adds a list, also when the day has one already, and returns its id.
+  /// Without a [name], a further list of a day is given a number.
+  Future<String> createList(String spaceId, DateTime day, {String name = ''});
+
+  /// An empty [name] is only possible for one list of a day.
+  Future<void> renameList(String listId, String name);
 
   Future<void> saveItem(String listId, ShoppingItem item);
   Future<void> deleteItem(String listId, String itemId);

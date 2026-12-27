@@ -2,6 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/segments.dart';
+import '../../../core/widgets/wheels.dart';
+
 import '../../../app/providers.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_theme.dart';
@@ -10,27 +13,6 @@ import '../../../core/widgets/select_field.dart';
 import '../../../core/widgets/sheets.dart';
 import '../data/alarm_sounds.dart';
 import '../domain/alarm.dart';
-
-Future<int?> pickMinute(BuildContext context, int minute) async {
-  final picked = await showTimePicker(
-    context: context,
-    initialTime: TimeOfDay(hour: minute ~/ 60, minute: minute % 60),
-    helpText: 'Choose time'.tr,
-    cancelText: 'Cancel'.tr,
-    confirmText: 'OK'.tr,
-    // The Bangla clock has 24 hours; the English one has AM and PM, which
-    // matches how the app writes times.
-    builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
-      child: Localizations.override(
-        context: context,
-        locale: const Locale('en'),
-        child: child,
-      ),
-    ),
-  );
-  return picked == null ? null : picked.hour * 60 + picked.minute;
-}
 
 /// Asks for what an alarm needs to ring, with a notice when something is off.
 Future<({bool allowed, String? notice})> requestAlarmAccess(
@@ -211,15 +193,14 @@ class _AlarmFormState extends ConsumerState<AlarmForm> {
             ),
           ),
         ),
-        SegmentedButton<_Repeat>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(value: _Repeat.once, label: Text('Once'.tr)),
-            ButtonSegment(value: _Repeat.daily, label: Text('Every day'.tr)),
-            ButtonSegment(value: _Repeat.days, label: Text('Pick days'.tr)),
+        Segments<_Repeat>(
+          options: [
+            (_Repeat.once, 'Once'.tr),
+            (_Repeat.daily, 'Every day'.tr),
+            (_Repeat.days, 'Pick days'.tr),
           ],
-          selected: {_repeat},
-          onSelectionChanged: (s) => setState(() => _repeat = s.single),
+          value: _repeat,
+          onChanged: (v) => setState(() => _repeat = v),
         ),
         if (_repeat == _Repeat.days)
           Row(
@@ -258,7 +239,7 @@ class _AlarmFormState extends ConsumerState<AlarmForm> {
               _sound?.name ?? "Phone's alarm sound".tr,
               _pickSound,
             ),
-            SwitchListTile(
+            SwitchListTile.adaptive(
               secondary: const Icon(LucideIcons.vibrate),
               title: Text('Vibration'.tr),
               value: _vibrates,
@@ -287,7 +268,7 @@ class _AlarmFormState extends ConsumerState<AlarmForm> {
               ),
             ),
             if (_repeat == _Repeat.once)
-              SwitchListTile(
+              SwitchListTile.adaptive(
                 secondary: const Icon(LucideIcons.trash2),
                 title: Text('Delete after it rings'.tr),
                 value: _deleteAfter,

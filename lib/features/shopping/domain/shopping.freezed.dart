@@ -311,7 +311,8 @@ as String?,
 mixin _$ShoppingList {
 
  String get id; String get spaceId; String get spaceName; DateTime get day; int get totalMinor; int get itemCount; int get boughtCount;/// Account the bought items were paid from; null while nothing is bought.
- String? get accountId;
+ String? get accountId;/// Tells apart the lists of one day. The usual list of a day has none.
+ String? get name;
 /// Create a copy of ShoppingList
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -323,20 +324,20 @@ $ShoppingListCopyWith<ShoppingList> get copyWith => _$ShoppingListCopyWithImpl<S
 @override
 bool operator ==(Object other) {
   final _this = this as ShoppingList;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShoppingList&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.spaceId, _this.spaceId) || other.spaceId == _this.spaceId)&&(identical(other.spaceName, _this.spaceName) || other.spaceName == _this.spaceName)&&(identical(other.day, _this.day) || other.day == _this.day)&&(identical(other.totalMinor, _this.totalMinor) || other.totalMinor == _this.totalMinor)&&(identical(other.itemCount, _this.itemCount) || other.itemCount == _this.itemCount)&&(identical(other.boughtCount, _this.boughtCount) || other.boughtCount == _this.boughtCount)&&(identical(other.accountId, _this.accountId) || other.accountId == _this.accountId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShoppingList&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.spaceId, _this.spaceId) || other.spaceId == _this.spaceId)&&(identical(other.spaceName, _this.spaceName) || other.spaceName == _this.spaceName)&&(identical(other.day, _this.day) || other.day == _this.day)&&(identical(other.totalMinor, _this.totalMinor) || other.totalMinor == _this.totalMinor)&&(identical(other.itemCount, _this.itemCount) || other.itemCount == _this.itemCount)&&(identical(other.boughtCount, _this.boughtCount) || other.boughtCount == _this.boughtCount)&&(identical(other.accountId, _this.accountId) || other.accountId == _this.accountId)&&(identical(other.name, _this.name) || other.name == _this.name));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ShoppingList;
-  return Object.hash(runtimeType,_this.id,_this.spaceId,_this.spaceName,_this.day,_this.totalMinor,_this.itemCount,_this.boughtCount,_this.accountId);
+  return Object.hash(runtimeType,_this.id,_this.spaceId,_this.spaceName,_this.day,_this.totalMinor,_this.itemCount,_this.boughtCount,_this.accountId,_this.name);
 }
 
 @override
 String toString() {
   final _this = this as ShoppingList;
-  return 'ShoppingList(id: ${_this.id}, spaceId: ${_this.spaceId}, spaceName: ${_this.spaceName}, day: ${_this.day}, totalMinor: ${_this.totalMinor}, itemCount: ${_this.itemCount}, boughtCount: ${_this.boughtCount}, accountId: ${_this.accountId})';
+  return 'ShoppingList(id: ${_this.id}, spaceId: ${_this.spaceId}, spaceName: ${_this.spaceName}, day: ${_this.day}, totalMinor: ${_this.totalMinor}, itemCount: ${_this.itemCount}, boughtCount: ${_this.boughtCount}, accountId: ${_this.accountId}, name: ${_this.name})';
 }
 
 
@@ -347,7 +348,7 @@ abstract mixin class $ShoppingListCopyWith<$Res>  {
   factory $ShoppingListCopyWith(ShoppingList value, $Res Function(ShoppingList) _then) = _$ShoppingListCopyWithImpl;
 @useResult
 $Res call({
- String id, String spaceId, String spaceName, DateTime day, int totalMinor, int itemCount, int boughtCount, String? accountId
+ String id, String spaceId, String spaceName, DateTime day, int totalMinor, int itemCount, int boughtCount, String? accountId, String? name
 });
 
 
@@ -364,7 +365,7 @@ class _$ShoppingListCopyWithImpl<$Res>
 
 /// Create a copy of ShoppingList
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? spaceId = null,Object? spaceName = null,Object? day = null,Object? totalMinor = null,Object? itemCount = null,Object? boughtCount = null,Object? accountId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? spaceId = null,Object? spaceName = null,Object? day = null,Object? totalMinor = null,Object? itemCount = null,Object? boughtCount = null,Object? accountId = freezed,Object? name = freezed,}) {
   return _then(ShoppingList(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,spaceId: null == spaceId ? _self.spaceId : spaceId // ignore: cast_nullable_to_non_nullable
@@ -374,6 +375,7 @@ as DateTime,totalMinor: null == totalMinor ? _self.totalMinor : totalMinor // ig
 as int,itemCount: null == itemCount ? _self.itemCount : itemCount // ignore: cast_nullable_to_non_nullable
 as int,boughtCount: null == boughtCount ? _self.boughtCount : boughtCount // ignore: cast_nullable_to_non_nullable
 as int,accountId: freezed == accountId ? _self.accountId : accountId // ignore: cast_nullable_to_non_nullable
+as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -459,10 +461,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String spaceId,  String spaceName,  DateTime day,  int totalMinor,  int itemCount,  int boughtCount,  String? accountId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String spaceId,  String spaceName,  DateTime day,  int totalMinor,  int itemCount,  int boughtCount,  String? accountId,  String? name)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ShoppingList() when $default != null:
-return $default(_that.id,_that.spaceId,_that.spaceName,_that.day,_that.totalMinor,_that.itemCount,_that.boughtCount,_that.accountId);case _:
+return $default(_that.id,_that.spaceId,_that.spaceName,_that.day,_that.totalMinor,_that.itemCount,_that.boughtCount,_that.accountId,_that.name);case _:
   return orElse();
 
 }
@@ -480,10 +482,10 @@ return $default(_that.id,_that.spaceId,_that.spaceName,_that.day,_that.totalMino
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String spaceId,  String spaceName,  DateTime day,  int totalMinor,  int itemCount,  int boughtCount,  String? accountId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String spaceId,  String spaceName,  DateTime day,  int totalMinor,  int itemCount,  int boughtCount,  String? accountId,  String? name)  $default,) {final _that = this;
 switch (_that) {
 case _ShoppingList():
-return $default(_that.id,_that.spaceId,_that.spaceName,_that.day,_that.totalMinor,_that.itemCount,_that.boughtCount,_that.accountId);case _:
+return $default(_that.id,_that.spaceId,_that.spaceName,_that.day,_that.totalMinor,_that.itemCount,_that.boughtCount,_that.accountId,_that.name);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -500,10 +502,10 @@ return $default(_that.id,_that.spaceId,_that.spaceName,_that.day,_that.totalMino
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String spaceId,  String spaceName,  DateTime day,  int totalMinor,  int itemCount,  int boughtCount,  String? accountId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String spaceId,  String spaceName,  DateTime day,  int totalMinor,  int itemCount,  int boughtCount,  String? accountId,  String? name)?  $default,) {final _that = this;
 switch (_that) {
 case _ShoppingList() when $default != null:
-return $default(_that.id,_that.spaceId,_that.spaceName,_that.day,_that.totalMinor,_that.itemCount,_that.boughtCount,_that.accountId);case _:
+return $default(_that.id,_that.spaceId,_that.spaceName,_that.day,_that.totalMinor,_that.itemCount,_that.boughtCount,_that.accountId,_that.name);case _:
   return null;
 
 }
@@ -515,7 +517,7 @@ return $default(_that.id,_that.spaceId,_that.spaceName,_that.day,_that.totalMino
 
 
 class _ShoppingList extends ShoppingList {
-  const _ShoppingList({required this.id, required this.spaceId, required this.spaceName, required this.day, required this.totalMinor, required this.itemCount, required this.boughtCount, this.accountId}): super._();
+  const _ShoppingList({required this.id, required this.spaceId, required this.spaceName, required this.day, required this.totalMinor, required this.itemCount, required this.boughtCount, this.accountId, this.name}): super._();
   
 
 @override final  String id;
@@ -527,6 +529,8 @@ class _ShoppingList extends ShoppingList {
 @override final  int boughtCount;
 /// Account the bought items were paid from; null while nothing is bought.
 @override final  String? accountId;
+/// Tells apart the lists of one day. The usual list of a day has none.
+@override final  String? name;
 
 /// Create a copy of ShoppingList
 /// with the given fields replaced by the non-null parameter values.
@@ -538,18 +542,18 @@ _$ShoppingListCopyWith<_ShoppingList> get copyWith => __$ShoppingListCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShoppingList&&(identical(other.id, id) || other.id == id)&&(identical(other.spaceId, spaceId) || other.spaceId == spaceId)&&(identical(other.spaceName, spaceName) || other.spaceName == spaceName)&&(identical(other.day, day) || other.day == day)&&(identical(other.totalMinor, totalMinor) || other.totalMinor == totalMinor)&&(identical(other.itemCount, itemCount) || other.itemCount == itemCount)&&(identical(other.boughtCount, boughtCount) || other.boughtCount == boughtCount)&&(identical(other.accountId, accountId) || other.accountId == accountId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShoppingList&&(identical(other.id, id) || other.id == id)&&(identical(other.spaceId, spaceId) || other.spaceId == spaceId)&&(identical(other.spaceName, spaceName) || other.spaceName == spaceName)&&(identical(other.day, day) || other.day == day)&&(identical(other.totalMinor, totalMinor) || other.totalMinor == totalMinor)&&(identical(other.itemCount, itemCount) || other.itemCount == itemCount)&&(identical(other.boughtCount, boughtCount) || other.boughtCount == boughtCount)&&(identical(other.accountId, accountId) || other.accountId == accountId)&&(identical(other.name, name) || other.name == name));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,spaceId,spaceName,day,totalMinor,itemCount,boughtCount,accountId);
+    return Object.hash(runtimeType,id,spaceId,spaceName,day,totalMinor,itemCount,boughtCount,accountId,name);
 }
 
 @override
 String toString() {
-    return 'ShoppingList(id: $id, spaceId: $spaceId, spaceName: $spaceName, day: $day, totalMinor: $totalMinor, itemCount: $itemCount, boughtCount: $boughtCount, accountId: $accountId)';
+    return 'ShoppingList(id: $id, spaceId: $spaceId, spaceName: $spaceName, day: $day, totalMinor: $totalMinor, itemCount: $itemCount, boughtCount: $boughtCount, accountId: $accountId, name: $name)';
 }
 
 
@@ -560,7 +564,7 @@ abstract mixin class _$ShoppingListCopyWith<$Res> implements $ShoppingListCopyWi
   factory _$ShoppingListCopyWith(_ShoppingList value, $Res Function(_ShoppingList) _then) = __$ShoppingListCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String spaceId, String spaceName, DateTime day, int totalMinor, int itemCount, int boughtCount, String? accountId
+ String id, String spaceId, String spaceName, DateTime day, int totalMinor, int itemCount, int boughtCount, String? accountId, String? name
 });
 
 
@@ -577,7 +581,7 @@ class __$ShoppingListCopyWithImpl<$Res>
 
 /// Create a copy of ShoppingList
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? spaceId = null,Object? spaceName = null,Object? day = null,Object? totalMinor = null,Object? itemCount = null,Object? boughtCount = null,Object? accountId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? spaceId = null,Object? spaceName = null,Object? day = null,Object? totalMinor = null,Object? itemCount = null,Object? boughtCount = null,Object? accountId = freezed,Object? name = freezed,}) {
   return _then(_ShoppingList(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,spaceId: null == spaceId ? _self.spaceId : spaceId // ignore: cast_nullable_to_non_nullable
@@ -587,6 +591,7 @@ as DateTime,totalMinor: null == totalMinor ? _self.totalMinor : totalMinor // ig
 as int,itemCount: null == itemCount ? _self.itemCount : itemCount // ignore: cast_nullable_to_non_nullable
 as int,boughtCount: null == boughtCount ? _self.boughtCount : boughtCount // ignore: cast_nullable_to_non_nullable
 as int,accountId: freezed == accountId ? _self.accountId : accountId // ignore: cast_nullable_to_non_nullable
+as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

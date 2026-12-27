@@ -95,14 +95,15 @@ class _OptionsSheet<T> extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Insets.lg,
-            0,
-            Insets.lg,
-            Insets.sm,
+        Container(
+          height: 44,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
+          child: Text(
+            title,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleLarge,
           ),
-          child: Text(title, style: Theme.of(context).textTheme.titleLarge),
         ),
         Flexible(
           child: ListView(

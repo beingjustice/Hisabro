@@ -182,7 +182,10 @@ void main() {
     ProviderScope.containerOf(tester.element(find.byType(HisabroApp)))
         .invalidate(alarmsProvider);
     service.problem = BackupProblem.offline;
-    await tester.ensureVisible(find.text('Delete all my data'));
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Delete all my data')),
+      alignment: 0.5,
+    );
     await tap('Delete all my data');
     await tap('Delete everything');
     await tap('Delete');

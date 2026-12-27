@@ -90,6 +90,9 @@ class ShoppingSpaces extends Table with SyncedTable {
 class ShoppingLists extends Table with SyncedTable {
   TextColumn get spaceId => text().references(ShoppingSpaces, #id)();
   DateTimeColumn get day => dateTime()();
+
+  /// Tells apart the lists of one day. The usual list of a day has none.
+  TextColumn get name => text().withLength(min: 1, max: 60).nullable()();
   TextColumn get transactionId =>
       text().nullable().references(Transactions, #id)();
 }
@@ -149,7 +152,7 @@ class AppDatabase extends _$AppDatabase {
   /// 6 changed no table. It added [TransactionType.returned], which older
   /// versions of the app cannot read from a backup.
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -178,6 +181,9 @@ class AppDatabase extends _$AppDatabase {
       if (from >= 3 && from < 7) {
         await m.addColumn(shoppingSpaces, shoppingSpaces.color);
         await m.addColumn(shoppingSpaces, shoppingSpaces.avatar);
+      }
+      if (from >= 3 && from < 8) {
+        await m.addColumn(shoppingLists, shoppingLists.name);
       }
       if (from < 5) {
         // A database older than 3 got the current table just above.

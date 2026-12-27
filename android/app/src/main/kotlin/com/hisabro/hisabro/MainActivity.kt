@@ -1,13 +1,16 @@
 package com.hisabro.hisabro
 
+import android.app.ActivityManager
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.print.PrintManager
 import androidx.activity.result.contract.ActivityResultContracts
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 import kotlin.concurrent.thread
 
 class MainActivity : FlutterFragmentActivity() {
@@ -60,6 +63,29 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                 } catch (e: Exception) {
                     result.error("update", e.message, null)
+                }
+            }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hisabro/print")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "pdf") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                try {
+                    val file = File(call.arguments as String)
+                    getSystemService(PrintManager::class.java)
+                        .print(file.nameWithoutExtension, PdfPrinter(file), null)
+                    result.success(null)
+                } catch (e: Exception) {
+                    result.error("print", e.message, null)
+                }
+            }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hisabro/screen")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "canBlur") {
+                    result.success(!getSystemService(ActivityManager::class.java).isLowRamDevice)
+                } else {
+                    result.notImplemented()
                 }
             }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hisabro/lock")

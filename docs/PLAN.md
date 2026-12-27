@@ -32,7 +32,8 @@ Every phase ends with a working app installed on a phone.
 - Home shows the charts (six months, by category, spending by space). The Report
   page keeps month browsing and PDF/Excel export.
 - Every option picker is a bottom sheet (`SelectField`), never a dropdown menu.
-- Material 3 stays the base, with Lucide icons.
+- The look follows iOS: a clear glass menu, frosted sheets, sliding pages and
+  date wheels, built on Material 3 with Lucide icons.
 - The app icon is an H monogram (done, was part of Phase 6).
 - `tool/screens_test.dart` renders the main screens to PNG files for review.
 - Languages: English and Bangla (Settings > Language, default is the phone's).

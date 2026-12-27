@@ -160,7 +160,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     Future<void> tap(Finder finder) async {
-      await tester.ensureVisible(finder);
+      await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
       await tester.pumpAndSettle();
       await tester.tap(finder);
       await tester.pumpAndSettle();

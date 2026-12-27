@@ -10,6 +10,7 @@ import 'package:hisabro/features/bills/domain/bill.dart';
 import 'package:hisabro/features/debts/domain/debt.dart';
 import 'package:hisabro/features/goals/data/drift_goal_repository.dart';
 import 'package:hisabro/features/reports/domain/month_report.dart';
+import 'package:hisabro/features/shopping/data/bazar_pdf.dart';
 import 'package:hisabro/features/shopping/data/drift_shopping_repository.dart';
 import 'package:hisabro/features/shopping/domain/shopping.dart';
 import 'package:hisabro/features/transactions/data/drift_transaction_repository.dart';
@@ -212,6 +213,75 @@ void main() {
       final month = await shopping.watchMonth(home, day).first;
       expect([for (final l in month) l.totalMinor], [3330, 20000]);
       expect((month.last.boughtCount, month.last.itemCount), (1, 2));
+    });
+
+    test('a day can have several lists', () async {
+      await enter(TransactionType.income, 100000, space: home);
+      final first = await shopping.openDay(home, day);
+      final evening = await shopping.createList(home, day, name: ' Evening ');
+      final third = await shopping.createList(home, day);
+      expect(await shopping.openDay(home, day), first);
+      await shopping.saveItem(first, item(1000, 700));
+      await shopping.saveItem(evening, item(1000, 300));
+      Future<List<Object?>> lists() async => [
+        for (final l in await shopping.listsOn(home, day))
+          (l.name, l.totalMinor),
+      ];
+      expect(await lists(), [(null, 700), ('Evening', 300), ('List 3', 0)]);
+      expect((await shopping.watchSpaces(day).first)[1].todayMinor, 1000);
+
+      final sameName = throwsA(isA<ArgumentError>());
+      await expectLater(
+        shopping.createList(home, day, name: 'Evening'),
+        sameName,
+      );
+      await expectLater(shopping.renameList(third, 'Evening'), sameName);
+      await expectLater(shopping.renameList(third, ''), sameName);
+      await shopping.renameList(evening, 'Night');
+      final notes = [
+        for (final e in await DriftTransactionRepository(db).watchAll().first)
+          if (e.type == TransactionType.expense) e.note,
+      ];
+      expect(notes, unorderedEquals(['Bazar', 'Night']));
+
+      // The first list of another day needs no name.
+      await shopping.createList(home, DateTime(2026, 5, 9));
+      await shopping.deleteList(first);
+      expect(await lists(), [('Night', 300), ('List 3', 0)]);
+      expect(await shopping.openDay(home, day), evening);
+    });
+
+    testWidgets('bazar of any length prints', (tester) async {
+      final bought = item(1000, 700);
+      ShoppingList list(String? name) => ShoppingList(
+        id: 'l',
+        spaceId: 's',
+        spaceName: 'Home',
+        day: day,
+        totalMinor: 700,
+        itemCount: 1,
+        boughtCount: 1,
+        name: name,
+      );
+      expect(
+        bazarPageCount([
+          (list(null), [bought, item(1000, null)]),
+        ]),
+        1,
+      );
+      expect(
+        bazarPageCount([
+          (list(null), List.filled(40, bought)),
+          (list('Evening'), List.filled(40, bought)),
+        ]),
+        3,
+      );
+      final pdf = await tester.runAsync(
+        () => buildBazarPdf([
+          (list('Evening'), [bought]),
+        ]),
+      );
+      expect(String.fromCharCodes(pdf!.take(4)), '%PDF');
     });
 
     test('the balance follows the bought items', () async {

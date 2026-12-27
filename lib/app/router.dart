@@ -22,6 +22,7 @@ import '../features/transactions/domain/transaction_entry.dart';
 import '../features/transactions/presentation/transaction_form_page.dart';
 import '../features/transactions/presentation/transactions_page.dart';
 import '../core/l10n/l10n.dart';
+import '../core/widgets/clear_glass.dart';
 import '../core/widgets/motion.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -126,6 +127,7 @@ class _AppShell extends StatelessWidget {
   const _AppShell({required this.shell});
 
   final StatefulNavigationShell shell;
+  static const _height = 66.0;
 
   @override
   Widget build(BuildContext context) {
@@ -140,23 +142,50 @@ class _AppShell extends StatelessWidget {
       ),
     );
     return Scaffold(
+      // Pages scroll under the floating menu.
+      extendBody: true,
       body: UpdatePrompt(
         child: _TabFade(index: shell.currentIndex, child: shell),
       ),
-      bottomNavigationBar: Material(
-        color: scheme.surfaceContainer,
-        shape: Border(top: BorderSide(color: scheme.outlineVariant)),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 68,
-            child: Row(
-              children: [
-                item(0, 'Home'.tr, LucideIcons.house),
-                item(1, 'Spaces'.tr, LucideIcons.layoutGrid),
-                item(2, 'Activity'.tr, LucideIcons.receiptText),
-                item(3, 'Settings'.tr, LucideIcons.settings),
-              ],
+      bottomNavigationBar: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: 12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: ClearGlass(
+            radius: _height / 2,
+            child: SizedBox(
+              height: _height,
+              child: Stack(
+                children: [
+                  AnimatedAlign(
+                    duration: motion(context, 280),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment(shell.currentIndex * 2 / 3 - 1, 0),
+                    child: FractionallySizedBox(
+                      widthFactor: 1 / 4,
+                      heightFactor: 1,
+                      child: Padding(
+                        padding: const EdgeInsets.all(5),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: scheme.primary.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(_height / 2),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      item(0, 'Home'.tr, LucideIcons.house),
+                      item(1, 'Spaces'.tr, LucideIcons.layoutGrid),
+                      item(2, 'Activity'.tr, LucideIcons.receiptText),
+                      item(3, 'Settings'.tr, LucideIcons.settings),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -222,22 +251,27 @@ class _NavItem extends StatelessWidget {
     final theme = Theme.of(context);
     final color = isSelected
         ? theme.colorScheme.primary
-        : theme.colorScheme.onSurfaceVariant;
+        : theme.colorScheme.onSurface;
+    final halo = ClearGlass.halo(context);
     return Semantics(
       button: true,
       selected: isSelected,
       child: InkResponse(
         onTap: onTap,
+        // The moving capsule shows the tap.
+        highlightColor: Colors.transparent,
+        splashColor: Colors.transparent,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: 4,
           children: [
-            Icon(icon, size: 24, color: color),
+            Icon(icon, size: 24, color: color, shadows: halo),
             Text(
               label,
               maxLines: 1,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: color,
+                shadows: halo,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
               ),
             ),

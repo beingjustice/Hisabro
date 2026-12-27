@@ -2,12 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/top_bar.dart';
+import '../../../core/widgets/wheels.dart';
+
+import '../../../core/widgets/glass.dart';
 import '../../../app/providers.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/amount_field.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/sheets.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/select_field.dart';
 import '../../accounts/presentation/account_field.dart';
@@ -31,12 +34,16 @@ class BillsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: AppBar(title: Text('Bills'.tr)),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showAppSheet<void>(context, const _BillSheet()),
-        icon: const Icon(LucideIcons.plus),
-        label: Text('New bill'.tr),
+    return GlassScaffold(
+      appBar: TopBar(
+        title: Text('Bills'.tr),
+        actions: [
+          BarButton(
+            tooltip: 'New bill'.tr,
+            icon: const Icon(LucideIcons.plus),
+            onPressed: () => showAppSheet<void>(context, const _BillSheet()),
+          ),
+        ],
       ),
       body: AsyncView(
         value: ref.watch(billsProvider),
@@ -48,13 +55,7 @@ class BillsPage extends ConsumerWidget {
                 message:
                     'Add rent, electricity or internet to get reminders.'.tr,
               )
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  Insets.md,
-                  Insets.md,
-                  Insets.md,
-                  96,
-                ),
+            : PageList(
                 children: [
                   CardGroup(
                     children: [
@@ -152,11 +153,11 @@ class _BillSheetState extends ConsumerState<_BillSheet> {
   }
 
   Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _dueAt,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(DateTime.now().year + 20),
+    final picked = await pickDate(
+      context,
+      initial: _dueAt,
+      first: DateTime(2000),
+      last: DateTime(DateTime.now().year + 20),
     );
     if (picked != null) setState(() => _dueAt = picked);
   }
@@ -196,7 +197,7 @@ class _BillSheetState extends ConsumerState<_BillSheet> {
         trailing: const Icon(LucideIcons.chevronRight),
         onTap: _pickDate,
       ),
-      SwitchListTile(
+      SwitchListTile.adaptive(
         contentPadding: EdgeInsets.zero,
         title: Text('Remind me'.tr),
         subtitle: Text(

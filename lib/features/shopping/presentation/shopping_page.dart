@@ -3,6 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/top_bar.dart';
+
+import '../../../core/widgets/glass.dart';
 import '../../../app/providers.dart';
 import '../../../core/money/money.dart';
 import '../../../core/theme/app_theme.dart';
@@ -20,11 +23,11 @@ class ShoppingPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     void add() => showAppSheet<void>(context, const SpaceSheet());
-    return Scaffold(
-      appBar: AppBar(
+    return GlassScaffold(
+      appBar: TopBar(
         title: Text('Spaces'.tr),
         actions: [
-          IconButton(
+          BarButton(
             tooltip: 'New space'.tr,
             icon: const Icon(LucideIcons.plus),
             onPressed: add,
@@ -34,8 +37,7 @@ class ShoppingPage extends ConsumerWidget {
       body: AsyncView(
         value: ref.watch(spacesProvider),
         onRetry: () => ref.invalidate(spacesProvider),
-        builder: (spaces) => ListView(
-          padding: const EdgeInsets.all(Insets.md),
+        builder: (spaces) => PageList(
           children: [
             CardGroup(children: [for (final s in spaces) _SpaceTile(space: s)]),
           ],

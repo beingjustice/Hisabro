@@ -176,66 +176,81 @@ class BalanceCard extends StatelessWidget {
     final ink = theme.colorScheme.onPrimaryContainer;
     final soft = ink.withValues(alpha: 0.72);
     final small = theme.textTheme.bodySmall?.copyWith(color: soft);
+    final base = theme.colorScheme.primaryContainer;
+    // The accent is pale in the dark theme, and white text must stay readable.
+    final lift = theme.brightness == Brightness.light ? 0.42 : 0.24;
     return Material(
-      color: theme.colorScheme.primaryContainer,
-      borderRadius: BorderRadius.circular(24),
+      color: base,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(28),
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
+      ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(Insets.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                label,
-                style: theme.textTheme.bodyMedium?.copyWith(color: soft),
-              ),
-              const SizedBox(height: Insets.xs),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: MoneyText(
-                  minor,
-                  valueKey: valueKey,
-                  style: theme.textTheme.displaySmall?.copyWith(color: ink),
+      child: Ink(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color.lerp(base, theme.colorScheme.primary, lift)!, base],
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(Insets.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  label,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: soft),
                 ),
-              ),
-              if (footer case final footer?) ...[
                 const SizedBox(height: Insets.xs),
-                Text(footer, style: small),
-              ],
-              if (extraLabel case final extraLabel?) ...[
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: Insets.md),
-                  child: Divider(color: ink.withValues(alpha: 0.16)),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: MoneyText(
+                    minor,
+                    valueKey: valueKey,
+                    style: theme.textTheme.displaySmall?.copyWith(color: ink),
+                  ),
                 ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            extraLabel,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: ink,
+                if (footer case final footer?) ...[
+                  const SizedBox(height: Insets.xs),
+                  Text(footer, style: small),
+                ],
+                if (extraLabel case final extraLabel?) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: Insets.md),
+                    child: Divider(color: ink.withValues(alpha: 0.16)),
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              extraLabel,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: ink,
+                              ),
                             ),
-                          ),
-                          if (extraNote case final note?)
-                            Text(note, style: small),
-                        ],
+                            if (extraNote case final note?)
+                              Text(note, style: small),
+                          ],
+                        ),
                       ),
-                    ),
-                    MoneyText(
-                      extraMinor,
-                      valueKey: const Key('total-expense'),
-                      style: theme.textTheme.titleLarge?.copyWith(color: ink),
-                    ),
-                  ],
-                ),
+                      MoneyText(
+                        extraMinor,
+                        valueKey: const Key('total-expense'),
+                        style: theme.textTheme.titleLarge?.copyWith(color: ink),
+                      ),
+                    ],
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

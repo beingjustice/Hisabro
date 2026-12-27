@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../transactions/domain/transaction_entry.dart';
 import '../domain/shopping.dart';
 
@@ -123,7 +124,8 @@ GROUP BY s.id ORDER BY s.is_default DESC, s.rowid
   Selectable<ShoppingList> _lists(String where, List<Variable> variables) => _db
       .customSelect(
         '''
-SELECT l.id, l.space_id, s.name AS space_name, l.day, t.account_id,
+SELECT l.id, l.space_id, s.name AS space_name, l.day, l.name,
+  t.account_id,
   COUNT(i.id) AS items, COUNT(i.unit_price_minor) AS bought,
   COALESCE(SUM($_cost), 0) AS total
 FROM shopping_lists l
@@ -131,7 +133,7 @@ JOIN shopping_spaces s ON s.id = l.space_id
 LEFT JOIN shopping_items i ON i.list_id = l.id AND i.deleted_at IS NULL
 LEFT JOIN transactions t ON t.id = l.transaction_id AND t.deleted_at IS NULL
 WHERE l.deleted_at IS NULL AND $where
-GROUP BY l.id ORDER BY l.day DESC
+GROUP BY l.id ORDER BY l.day DESC, l.rowid
 ''',
         variables: variables,
         readsFrom: {
@@ -151,6 +153,7 @@ GROUP BY l.id ORDER BY l.day DESC
           itemCount: r.read<int>('items'),
           boughtCount: r.read<int>('bought'),
           accountId: r.readNullable<String>('account_id'),
+          name: r.readNullable<String>('name'),
         ),
       );
 
@@ -167,49 +170,121 @@ GROUP BY l.id ORDER BY l.day DESC
       _lists('l.id = ?', [Variable(listId)]).watchSingleOrNull();
 
   @override
-  Stream<List<ShoppingItem>> watchItems(String listId) {
-    final query = _db.select(_db.shoppingItems)
-      ..where((i) => i.listId.equals(listId) & i.deletedAt.isNull())
-      ..orderBy([(i) => OrderingTerm.asc(i.rowId)]);
-    return query.watch().map(
-      (rows) => [
-        for (final r in rows)
-          ShoppingItem(
-            id: r.id,
-            name: r.name,
-            quantityMilli: r.quantityMilli,
-            unit: r.unit,
-            unitPriceMinor: r.unitPriceMinor,
-          ),
-      ],
-    );
-  }
+  Future<List<ShoppingList>> listsOn(String spaceId, DateTime day) => _lists(
+    'l.space_id = ? AND l.day = ?',
+    [Variable(spaceId), Variable(DateTime(day.year, day.month, day.day))],
+  ).get();
+
+  Selectable<ShoppingItem> _items(String listId) =>
+      (_db.select(_db.shoppingItems)
+            ..where((i) => i.listId.equals(listId) & i.deletedAt.isNull())
+            ..orderBy([(i) => OrderingTerm.asc(i.rowId)]))
+          .map(
+            (r) => ShoppingItem(
+              id: r.id,
+              name: r.name,
+              quantityMilli: r.quantityMilli,
+              unit: r.unit,
+              unitPriceMinor: r.unitPriceMinor,
+            ),
+          );
+
+  @override
+  Future<List<ShoppingItem>> items(String listId) => _items(listId).get();
+
+  @override
+  Stream<List<ShoppingItem>> watchItems(String listId) =>
+      _items(listId).watch();
 
   @override
   Future<String> openDay(String spaceId, DateTime day) =>
       _db.transaction(() async {
-        final date = DateTime(day.year, day.month, day.day);
-        final existing =
-            await (_db.select(_db.shoppingLists)..where(
-                  (l) =>
-                      l.spaceId.equals(spaceId) &
-                      l.day.equals(date) &
-                      l.deletedAt.isNull(),
-                ))
-                .getSingleOrNull();
-        if (existing != null) return existing.id;
-        final id = _uuid.v4();
-        await _db
-            .into(_db.shoppingLists)
-            .insert(
-              ShoppingListsCompanion.insert(
-                id: id,
-                updatedAt: DateTime.now(),
-                spaceId: spaceId,
-                day: date,
-              ),
-            );
-        return id;
+        final lists = await _onDay(spaceId, day);
+        final list =
+            lists.where((l) => l.name == null).firstOrNull ?? lists.firstOrNull;
+        return list?.id ?? await _insertList(spaceId, day, null);
+      });
+
+  Future<List<ShoppingListRow>> _onDay(String spaceId, DateTime day) =>
+      (_db.select(_db.shoppingLists)
+            ..where(
+              (l) =>
+                  l.spaceId.equals(spaceId) &
+                  l.day.equals(DateTime(day.year, day.month, day.day)) &
+                  l.deletedAt.isNull(),
+            )
+            ..orderBy([(l) => OrderingTerm.asc(l.rowId)]))
+          .get();
+
+  Future<String> _insertList(String spaceId, DateTime day, String? name) async {
+    final id = _uuid.v4();
+    await _db
+        .into(_db.shoppingLists)
+        .insert(
+          ShoppingListsCompanion.insert(
+            id: id,
+            updatedAt: DateTime.now(),
+            spaceId: spaceId,
+            day: DateTime(day.year, day.month, day.day),
+            name: Value(name),
+          ),
+        );
+    return id;
+  }
+
+  /// [name] as it is stored, unless another of [lists] has it. Backups join
+  /// lists of the same day and name, so a name must be used once.
+  static String? _freeName(String name, List<ShoppingListRow> lists) {
+    final trimmed = name.trim();
+    final stored = trimmed.isEmpty ? null : trimmed;
+    if (lists.any((l) => l.name == stored)) {
+      throw ArgumentError(
+        stored == null
+            ? 'Enter a name'
+            : 'This day already has a list with this name',
+      );
+    }
+    return stored;
+  }
+
+  @override
+  Future<String> createList(String spaceId, DateTime day, {String name = ''}) =>
+      _db.transaction(() async {
+        final lists = await _onDay(spaceId, day);
+        var free = name;
+        if (name.trim().isEmpty && lists.isNotEmpty) {
+          var number = lists.length;
+          do {
+            free = 'List {number}'.trArgs({'number': ++number});
+          } while (lists.any((l) => l.name == free));
+        }
+        return _insertList(spaceId, day, _freeName(free, lists));
+      });
+
+  @override
+  Future<void> renameList(String listId, String name) =>
+      _db.transaction(() async {
+        final list = await (_db.select(
+          _db.shoppingLists,
+        )..where((l) => l.id.equals(listId))).getSingle();
+        final others = [
+          for (final l in await _onDay(list.spaceId, list.day))
+            if (l.id != listId) l,
+        ];
+        final stored = _freeName(name, others);
+        await (_db.update(
+          _db.shoppingLists,
+        )..where((l) => l.id.equals(listId))).write(
+          ShoppingListsCompanion(
+            name: Value(stored),
+            updatedAt: Value(DateTime.now()),
+            pendingSync: const Value(true),
+          ),
+        );
+        await _writeExpense(
+          listId,
+          TransactionsCompanion(note: Value(stored ?? 'Bazar')),
+        );
       });
 
   @override
@@ -317,7 +392,7 @@ ORDER BY used.day DESC NULLS LAST, a.rowid LIMIT 1
             accountId: accountId,
             categoryId: Value(category?.id),
             spaceId: Value(list.spaceId),
-            note: const Value('Bazar'),
+            note: Value(list.name ?? 'Bazar'),
             occurredAt: isToday
                 ? now
                 : DateTime(day.year, day.month, day.day, 12),

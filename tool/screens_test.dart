@@ -1,7 +1,8 @@
 // ignore_for_file: invalid_use_of_visible_for_testing_member
 // ignore_for_file: invalid_use_of_protected_member
 // Renders the main screens with sample data, for checking the design:
-//   flutter test tool/screens_test.dart --dart-define=OUT=<folder>
+//   flutter test --enable-impeller tool/screens_test.dart \
+//     --dart-define=OUT=<folder>
 // The modes named "site" make the pictures of the website.
 import 'dart:convert';
 import 'dart:io';
@@ -18,6 +19,8 @@ import 'package:hisabro/app/providers.dart';
 import 'package:hisabro/core/database/app_database.dart';
 import 'package:hisabro/core/l10n/l10n.dart';
 import 'package:hisabro/core/widgets/cards.dart';
+import 'package:hisabro/core/widgets/clear_glass.dart';
+import 'package:hisabro/core/widgets/top_bar.dart';
 import 'package:hisabro/features/accounts/domain/account.dart';
 import 'package:hisabro/features/alarms/domain/alarm.dart';
 import 'package:hisabro/features/backup/backup_provider.dart';
@@ -26,6 +29,7 @@ import 'package:hisabro/features/bills/domain/bill.dart';
 import 'package:hisabro/features/debts/domain/debt.dart';
 import 'package:hisabro/features/lock/app_lock.dart';
 import 'package:hisabro/features/lock/lock_gate.dart';
+import 'package:hisabro/features/shopping/data/bazar_pdf.dart';
 import 'package:hisabro/features/shopping/domain/shopping.dart';
 import 'package:hisabro/features/transactions/domain/transaction_entry.dart';
 import 'package:material_ui/material_ui.dart';
@@ -59,8 +63,9 @@ void main() {
     final isSite = mode.contains('site');
     testWidgets(mode, (tester) async {
       await tester.runAsync(_loadFonts);
-      tester.view.physicalSize = const Size(1080, 2400);
-      tester.view.devicePixelRatio = 3;
+      await tester.runAsync(ClearGlass.load);
+      tester.view.physicalSize = const Size(720, 1600);
+      tester.view.devicePixelRatio = 2;
       addTearDown(tester.view.reset);
       SharedPreferences.setMockInitialValues({
         'theme_mode': mode.split('-').last,
@@ -136,8 +141,12 @@ void main() {
           final render =
               boundary.currentContext!.findRenderObject()!
                   as RenderRepaintBoundary;
-          final image = await render.toImage(pixelRatio: isSite ? 2 : 1.5);
+          final image = await render.toImage(
+            // The glass is drawn for the pixels of the phone.
+            pixelRatio: tester.view.devicePixelRatio,
+          );
           final data = await image.toByteData(format: ui.ImageByteFormat.png);
+          image.dispose();
           final number = '${++index}'.padLeft(2, '0');
           await File('$_out/$mode-$number-$name.png')
               .writeAsBytes(data!.buffer.asUint8List());
@@ -168,7 +177,10 @@ void main() {
       }
 
       Future<void> tap(Finder finder) async {
-        await tester.ensureVisible(finder.first);
+        await Scrollable.ensureVisible(
+          tester.element(finder.first),
+          alignment: 0.5,
+        );
         await tester.pumpAndSettle();
         await tester.tap(finder.first);
         await tester.pumpAndSettle();
@@ -313,8 +325,37 @@ void main() {
       await back();
       await back();
       await tap(_text('Basha'));
+      await shot('space');
+      await scroll(300);
+      await shot('space-scrolled');
+      await tap(_text('New list'));
+      await shot('list-new');
+      await tap(_text('Date'));
+      await shot('date');
+      await back();
+      await back();
       await tap(_text("Today's bazar"));
+      await shot('list-choose');
+      await tap(_text('Bazar').last);
       await shot('list');
+      await tap(find.byType(MoreButton));
+      await shot('more');
+      await tap(_text('Delete list'));
+      await shot('ask');
+      await tap(_text('Cancel'));
+      await tap(find.byTooltip('Print or share'.tr));
+      await shot('print');
+      await back();
+      await tester.runAsync(() async {
+        final shopping = container.read(shoppingRepositoryProvider);
+        final space = (await shopping.watchSpaces(DateTime.now()).first)[1].id;
+        final bazar = [
+          for (final l in await shopping.listsOn(space, DateTime.now()))
+            (l, await shopping.items(l.id)),
+        ];
+        await File('$_out/$mode-bazar.pdf')
+            .writeAsBytes(await buildBazarPdf(bazar));
+      });
       await tap(_text('Rice'));
       await keyboard(true);
       await shot('item');
@@ -328,7 +369,7 @@ void main() {
 
       await tap(_text('Home'));
       await tap(_text('Bills'));
-      await tap(_text('New bill'));
+      await tap(find.byTooltip('New bill'.tr));
       await shot('bill');
       await tap(_text('Every month').last);
       await shot('bill-repeat');
@@ -558,6 +599,15 @@ Future<void> _seed(
       ),
     );
   }
+  await shopping.saveItem(
+    await shopping.createList(home.id, now, name: 'Evening'),
+    const ShoppingItem(
+      name: 'Milk',
+      quantityMilli: 1000,
+      unit: ShoppingUnit.litre,
+      unitPriceMinor: 9000,
+    ),
+  );
 }
 
 Future<String> _basha(ProviderContainer container) async =>

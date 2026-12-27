@@ -158,7 +158,7 @@ class _LockSheetState extends ConsumerState<_LockSheet> {
     ) {
       final isOn = lock.biometrics.contains(b);
       final isMissing = sensors != null && !sensors.contains(b);
-      return SwitchListTile(
+      return SwitchListTile.adaptive(
         key: Key('lock-${b.name}'),
         secondary: Icon(icon),
         title: Text(title),
@@ -182,7 +182,7 @@ class _LockSheetState extends ConsumerState<_LockSheet> {
         ),
         CardGroup(
           children: [
-            SwitchListTile(
+            SwitchListTile.adaptive(
               key: const Key('lock-pin'),
               secondary: const Icon(LucideIcons.keyRound),
               title: Text('PIN'.tr),

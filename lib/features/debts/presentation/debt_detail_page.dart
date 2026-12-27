@@ -3,6 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/sheets.dart';
+import '../../../core/widgets/top_bar.dart';
+
+import '../../../core/widgets/glass.dart';
 import '../../../app/providers.dart';
 import '../../../core/money/money.dart';
 import '../../../core/theme/app_theme.dart';
@@ -20,44 +24,23 @@ class DebtDetailPage extends ConsumerWidget {
   final String id;
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Delete this record?'.tr),
-        content: Text(
+    final deleted = await confirmDelete(
+      context,
+      title: 'Delete this record?'.tr,
+      message:
           'Its payments are removed too, and your account balances change back.'
               .tr,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text('Cancel'.tr),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text('Delete'.tr),
-          ),
-        ],
-      ),
+      onDelete: () => ref.read(debtRepositoryProvider).delete(id),
     );
-    if (confirmed != true) return;
-    try {
-      await ref.read(debtRepositoryProvider).delete(id);
-      if (context.mounted) context.pop();
-    } catch (_) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not delete. Please try again.'.tr)),
-      );
-    }
+    if (deleted && context.mounted) context.pop();
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(
+  Widget build(BuildContext context, WidgetRef ref) => GlassScaffold(
+    appBar: TopBar(
       title: Text('Details'.tr),
       actions: [
-        IconButton(
+        BarButton(
           tooltip: 'Delete'.tr,
           icon: const Icon(LucideIcons.trash2),
           onPressed: () => _delete(context, ref),
@@ -84,10 +67,12 @@ class DebtDetailPage extends ConsumerWidget {
     final muted = theme.colorScheme.onSurfaceVariant;
     final lent = debt.direction == DebtDirection.lent;
     return SafeArea(
+      top: false,
       child: Column(
         children: [
           Expanded(
-            child: ListView(
+            child: PageList(
+              padding: EdgeInsets.zero,
               children: [
                 Padding(
                   padding: const EdgeInsets.all(Insets.md),
@@ -158,13 +143,8 @@ class DebtDetailPage extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.all(Insets.md),
               child: FilledButton(
-                onPressed: () => showModalBottomSheet<void>(
-                  context: context,
-                  isScrollControlled: true,
-                  useSafeArea: true,
-                  showDragHandle: true,
-                  builder: (_) => _RepaySheet(debt: debt),
-                ),
+                onPressed: () =>
+                    showAppSheet<void>(context, _RepaySheet(debt: debt)),
                 child: Text(
                   lent ? 'Record money received'.tr : 'Record payment'.tr,
                 ),

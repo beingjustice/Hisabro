@@ -43,28 +43,16 @@ Future<void> _signIn(BuildContext context, WidgetRef ref) async {
     final owner = await notifier.otherOwner(email);
     if (owner != null) {
       if (!context.mounted) return;
-      final add = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text('Add this phone’s data?'.tr),
-          content: Text(
+      final add = await ask(
+        context,
+        title: 'Add this phone’s data?'.tr,
+        message:
             'The data on this phone is from {owner}. If you continue, it is '
                     'added to {email} too.'
                 .trArgs({'owner': owner, 'email': email}),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text('Cancel'.tr),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text('Continue'.tr),
-            ),
-          ],
-        ),
+        yes: 'Continue'.tr,
       );
-      if (add != true) {
+      if (!add) {
         await account.signOut();
         return;
       }
@@ -206,7 +194,7 @@ class _BackupSheetState extends ConsumerState<_BackupSheet> {
               trailing: _isLeaving
                   ? const SizedBox.square(
                       dimension: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                     )
                   : null,
               title: Text('Sign out'.tr),

@@ -3,16 +3,21 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/top_bar.dart';
+
+import '../../../core/widgets/glass.dart';
 import '../../../app/providers.dart';
 import '../../../core/money/money.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/sheets.dart';
 import '../../../core/widgets/cards.dart';
+import '../../../core/widgets/select_field.dart';
 import '../../reports/domain/month_report.dart';
 import '../../transactions/domain/transaction_entry.dart';
 import '../../transactions/presentation/transaction_tile.dart';
 import '../domain/shopping.dart';
+import 'list_sheets.dart';
 import 'space_avatar.dart';
 import 'space_sheet.dart';
 import '../../../core/l10n/l10n.dart';
@@ -32,13 +37,28 @@ class _SpacePageState extends ConsumerState<SpacePage> {
   void _shift(int months) =>
       setState(() => _month = DateTime(_month.year, _month.month + months));
 
-  Future<void> _open(DateTime day) async {
+  Future<void> _openToday() async {
+    final shopping = ref.read(shoppingRepositoryProvider);
+    final now = DateTime.now();
     try {
-      final id = await ref
-          .read(shoppingRepositoryProvider)
-          .openDay(widget.id, day);
+      final lists = await shopping.listsOn(widget.id, now);
       if (!mounted) return;
-      setState(() => _month = DateTime(day.year, day.month));
+      String? id;
+      if (lists.length > 1) {
+        final picked = await pickOption<String>(
+          context,
+          title: "Today's bazar".tr,
+          value: null,
+          options: [
+            for (final l in lists) SelectOption(l.id, l.name ?? 'Bazar'.tr),
+          ],
+        );
+        id = picked?.value;
+      } else {
+        id = await shopping.openDay(widget.id, now);
+      }
+      if (id == null || !mounted) return;
+      setState(() => _month = DateTime(now.year, now.month));
       context.push('/bazar-list/$id');
     } catch (_) {
       if (!mounted) return;
@@ -48,15 +68,12 @@ class _SpacePageState extends ConsumerState<SpacePage> {
     }
   }
 
-  Future<void> _pickDay() async {
-    final now = DateTime.now();
-    final day = await showDatePicker(
-      context: context,
-      initialDate: now,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(now.year + 1, 12, 31),
+  Future<void> _addList() async {
+    final id = await showAppSheet<String>(
+      context,
+      ListSheet.create(spaceId: widget.id),
     );
-    if (day != null) await _open(day);
+    if (id != null && mounted) context.push('/bazar-list/$id');
   }
 
   Future<void> _delete() async {
@@ -84,19 +101,19 @@ class _SpacePageState extends ConsumerState<SpacePage> {
     final isPersonal = space?.isDefault ?? false;
     final provider = spaceMonthProvider((widget.id, _month));
     void edit() => showAppSheet<void>(context, SpaceSheet(space: space));
-    final page = Scaffold(
-      appBar: AppBar(
-        titleSpacing: 0,
+    final page = GlassScaffold(
+      appBar: TopBar(
         title: InkWell(
           onTap: space == null ? null : edit,
           borderRadius: BorderRadius.circular(Corners.control),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: Insets.xs),
             child: Row(
+              mainAxisSize: MainAxisSize.min,
               spacing: Insets.sm,
               children: [
                 if (space != null) SpaceAvatar(space: space),
-                Expanded(
+                Flexible(
                   child: Text(name.trName, overflow: TextOverflow.ellipsis),
                 ),
               ],
@@ -104,18 +121,23 @@ class _SpacePageState extends ConsumerState<SpacePage> {
           ),
         ),
         actions: [
-          PopupMenuButton<VoidCallback>(
-            onSelected: (action) => action(),
-            itemBuilder: (_) => [
+          MoreButton(
+            actions: [
               if (space != null)
-                PopupMenuItem(value: edit, child: Text('Edit space'.tr)),
+                MenuAction('Edit space'.tr, LucideIcons.pencil, edit),
               if (space?.isDefault == false)
-                PopupMenuItem(value: _delete, child: Text('Delete'.tr)),
+                MenuAction(
+                  'Delete'.tr,
+                  LucideIcons.trash2,
+                  _delete,
+                  isDestructive: true,
+                ),
             ],
           ),
         ],
       ),
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
             Expanded(
@@ -150,7 +172,7 @@ class _SpacePageState extends ConsumerState<SpacePage> {
                   ),
                   Expanded(
                     child: FilledButton(
-                      onPressed: () => _open(DateTime.now()),
+                      onPressed: () => _openToday(),
                       child: Text("Today's bazar".tr),
                     ),
                   ),
@@ -192,8 +214,8 @@ class _SpacePageState extends ConsumerState<SpacePage> {
         ),
       ),
     );
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+    return PageList(
+      padding: const EdgeInsets.fromLTRB(Insets.md, Insets.sm, Insets.md, 0),
       children: [
         BalanceCard(
           label: 'Left in this space'.tr,
@@ -256,7 +278,7 @@ class _SpacePageState extends ConsumerState<SpacePage> {
           ],
         ),
         const SizedBox(height: Insets.md),
-        SectionTitle('Bazar'.tr, action: 'Pick a date'.tr, onAction: _pickDay),
+        SectionTitle('Bazar'.tr, action: 'New list'.tr, onAction: _addList),
         if (lists.isEmpty)
           hint('No bazar lists this month.'.tr)
         else
@@ -268,12 +290,17 @@ class _SpacePageState extends ConsumerState<SpacePage> {
                   leading: const IconBadge(icon: LucideIcons.shoppingBasket),
                   title: Text(formatDate('EEE, d MMM', l.day)),
                   subtitle: Text(
-                    l.itemCount == 0
-                        ? 'Empty list'.tr
-                        : '{bought} of {total} bought'.trArgs({
-                            'bought': l.boughtCount,
-                            'total': l.itemCount,
-                          }),
+                    [
+                      ?l.name,
+                      l.itemCount == 0
+                          ? 'Empty list'.tr
+                          : '{bought} of {total} bought'.trArgs({
+                              'bought': l.boughtCount,
+                              'total': l.itemCount,
+                            }),
+                    ].join(' · '),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   trailing: Text(
                     Money.format(l.totalMinor),

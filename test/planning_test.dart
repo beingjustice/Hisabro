@@ -209,6 +209,7 @@ DELETE FROM shopping_spaces WHERE is_default = 1;
 ALTER TABLE shopping_spaces DROP COLUMN is_default;
 ALTER TABLE shopping_spaces DROP COLUMN color;
 ALTER TABLE shopping_spaces DROP COLUMN avatar;
+ALTER TABLE shopping_lists DROP COLUMN name;
 PRAGMA user_version = 4;
 ''');
     raw.close();
@@ -240,6 +241,7 @@ PRAGMA user_version = 4;
     raw.execute('''
 ALTER TABLE shopping_spaces DROP COLUMN color;
 ALTER TABLE shopping_spaces DROP COLUMN avatar;
+ALTER TABLE shopping_lists DROP COLUMN name;
 PRAGMA user_version = 6;
 ''');
     raw.close();
@@ -256,5 +258,31 @@ PRAGMA user_version = 6;
       avatar: 'home',
     );
     expect((await shopping.watchSpaces(day).first).last.color, 'teal');
+  });
+
+  test('upgrading from version 7 keeps the bazar lists', () async {
+    final folder = Directory.systemTemp.createTempSync('hisabro');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final file = File('${folder.path}/old.sqlite');
+    final old = AppDatabase(NativeDatabase(file));
+    final personal = await old.defaultSpaceId();
+    final list = await DriftShoppingRepository(old).openDay(personal, day);
+    await old.close();
+    sqlite3.open(file.path)
+      ..execute('''
+ALTER TABLE shopping_lists DROP COLUMN name;
+PRAGMA user_version = 7;
+''')
+      ..close();
+
+    final db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    final shopping = DriftShoppingRepository(db);
+    expect(await shopping.openDay(personal, day), list);
+    await shopping.createList(personal, day, name: 'Evening');
+    expect(
+      [for (final l in await shopping.listsOn(personal, day)) l.name],
+      [null, 'Evening'],
+    );
   });
 }
