@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/glass_border.dart';
 import 'app_lock.dart';
 
 /// Dots and number keys. It has no text field, so no keyboard app sees the PIN.
@@ -188,8 +189,13 @@ class _PadKey extends StatelessWidget {
     child: Material(
       color: isQuiet
           ? Colors.transparent
-          : Theme.of(context).colorScheme.surfaceContainerHighest,
-      shape: const CircleBorder(),
+          : AppTheme.glass(Theme.of(context).colorScheme),
+      shape: isQuiet
+          ? const CircleBorder()
+          : GlassBorder(
+              size / 2,
+              isLight: Theme.of(context).brightness == Brightness.light,
+            ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,

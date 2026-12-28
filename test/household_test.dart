@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hisabro/core/database/app_database.dart';
+import 'package:image/image.dart' as img;
 import 'package:hisabro/features/backup/data/database_backup.dart';
 import 'package:hisabro/core/notifications/reminders.dart';
 import 'package:hisabro/features/accounts/data/drift_account_repository.dart';
@@ -10,7 +13,7 @@ import 'package:hisabro/features/bills/domain/bill.dart';
 import 'package:hisabro/features/debts/domain/debt.dart';
 import 'package:hisabro/features/goals/data/drift_goal_repository.dart';
 import 'package:hisabro/features/reports/domain/month_report.dart';
-import 'package:hisabro/features/shopping/data/bazar_pdf.dart';
+import 'package:hisabro/features/shopping/data/bazar_bill.dart';
 import 'package:hisabro/features/shopping/data/drift_shopping_repository.dart';
 import 'package:hisabro/features/shopping/domain/shopping.dart';
 import 'package:hisabro/features/transactions/data/drift_transaction_repository.dart';
@@ -274,14 +277,23 @@ void main() {
           (list(null), List.filled(40, bought)),
           (list('Evening'), List.filled(40, bought)),
         ]),
-        3,
+        4,
       );
-      final pdf = await tester.runAsync(
-        () => buildBazarPdf([
-          (list('Evening'), [bought]),
-        ]),
-      );
-      expect(String.fromCharCodes(pdf!.take(4)), '%PDF');
+      Future<Uint8List> bill(BillFormat format, int items) async =>
+          (await tester.runAsync(
+            () => buildBazarBill([
+              (list('Evening'), List.filled(items, bought)),
+            ], format),
+          ))!;
+      final pdf = await bill(BillFormat.pdf, 1);
+      expect(String.fromCharCodes(pdf.take(4)), '%PDF');
+
+      // A picture is only as long as its list, however long that is.
+      final short = img.decodePng(await bill(BillFormat.png, 1))!;
+      final long = img.decodeJpg(await bill(BillFormat.jpg, 60))!;
+      expect(short.height, lessThan(short.width));
+      expect(long.width, short.width);
+      expect(long.height, greaterThan(5000));
     });
 
     test('the balance follows the bought items', () async {

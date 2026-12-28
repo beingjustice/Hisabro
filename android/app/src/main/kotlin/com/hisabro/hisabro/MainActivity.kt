@@ -80,6 +80,19 @@ class MainActivity : FlutterFragmentActivity() {
                     result.error("print", e.message, null)
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hisabro/save")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "save") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                try {
+                    val file = File(call.argument<String>("path")!!)
+                    result.success(saveForUser(this, file, call.argument<String>("type")!!))
+                } catch (e: Exception) {
+                    result.error("save", e.message, null)
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hisabro/screen")
             .setMethodCallHandler { call, result ->
                 if (call.method == "canBlur") {

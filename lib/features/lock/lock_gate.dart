@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/glass.dart';
 import 'app_lock.dart';
 import 'pin_pad.dart';
 
@@ -134,9 +135,13 @@ class _LockGateState extends ConsumerState<LockGate> {
           excluding: _locked,
           child: ExcludeSemantics(excluding: covered, child: widget.child),
         ),
-        if (covered)
+        if (covered) ...[
           Material(
             color: theme.colorScheme.surface,
+            child: const GlassBackground(),
+          ),
+          Material(
+            type: MaterialType.transparency,
             child: SafeArea(
               child: Center(
                 child: SingleChildScrollView(
@@ -180,6 +185,7 @@ class _LockGateState extends ConsumerState<LockGate> {
               ),
             ),
           ),
+        ],
       ],
     );
   }

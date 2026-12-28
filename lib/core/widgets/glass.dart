@@ -3,12 +3,13 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/glass_border.dart';
+import 'clear_glass.dart';
 import 'motion.dart';
 
 /// Frosted glass over whatever is behind it, with light along its edge.
 ///
-/// Blur is costly, so it is only for what floats: menus and sheets. Cards are
-/// see-through without blur.
+/// What floats uses [ClearGlass], which falls back to this one.
 class Glass extends StatelessWidget {
   const Glass({
     super.key,
@@ -69,20 +70,10 @@ class GlassRim extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final edge = Offset.zero & size;
-    Color light(double alpha) => Colors.white.withValues(alpha: alpha);
-    canvas.drawRRect(
-      radius.toRRect(edge).deflate(0.6),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
-        ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isLight
-              ? [light(1), light(0.35), light(0.8)]
-              : [light(0.34), light(0.06), light(0.2)],
-        ).createShader(edge),
+    paintGlassEdge(
+      canvas,
+      radius.toRRect(Offset.zero & size).scaleRadii(),
+      isLight: isLight,
     );
   }
 
@@ -148,8 +139,8 @@ class _GlassScaffoldState extends State<GlassScaffold> {
                         end: Alignment.bottomCenter,
                         stops: const [0, 0.6, 1],
                         colors: [
-                          surface,
-                          surface.withValues(alpha: 0.88),
+                          surface.withValues(alpha: 0.97),
+                          surface.withValues(alpha: 0.86),
                           surface.withValues(alpha: 0),
                         ],
                       ),
@@ -165,9 +156,7 @@ class _GlassScaffoldState extends State<GlassScaffold> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          RepaintBoundary(
-            child: CustomPaint(painter: _Glow(Theme.of(context).colorScheme)),
-          ),
+          const GlassBackground(),
           NotificationListener<ScrollNotification>(
             onNotification: _onScroll,
             child: widget.body,
@@ -179,6 +168,15 @@ class _GlassScaffoldState extends State<GlassScaffold> {
 }
 
 /// Without some colour behind it, glass would look like plain grey.
+class GlassBackground extends StatelessWidget {
+  const GlassBackground({super.key});
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: CustomPaint(painter: _Glow(Theme.of(context).colorScheme)),
+  );
+}
+
 class _Glow extends CustomPainter {
   const _Glow(this.scheme);
 
@@ -202,12 +200,18 @@ class _Glow extends CustomPainter {
     }
 
     final width = size.width;
-    glow(Offset(width, 0), width * 1.1, scheme.primary, isLight ? 0.24 : 0.2);
+    glow(Offset(width, 0), width * 1.1, scheme.primary, isLight ? 0.34 : 0.26);
     glow(
       Offset(0, width * 1.25),
       width,
       Accent.blue.of(scheme.brightness),
-      isLight ? 0.13 : 0.09,
+      isLight ? 0.24 : 0.15,
+    );
+    glow(
+      Offset(width, size.height),
+      width * 1.1,
+      scheme.primary,
+      isLight ? 0.2 : 0.14,
     );
   }
 

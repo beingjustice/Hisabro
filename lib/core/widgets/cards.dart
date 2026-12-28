@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/glass_border.dart';
 import '../l10n/l10n.dart';
 import 'motion.dart';
 
@@ -57,7 +58,7 @@ class IconBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: active
             ? scheme.secondaryContainer
-            : scheme.surfaceContainerHighest,
+            : scheme.onSurface.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(Corners.badge),
       ),
       child: icon != null
@@ -181,10 +182,8 @@ class BalanceCard extends StatelessWidget {
     final lift = theme.brightness == Brightness.light ? 0.42 : 0.24;
     return Material(
       color: base,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(28),
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
-      ),
+      // The dark card has the edge of dark glass in both themes.
+      shape: GlassBorder(28, isLight: false),
       clipBehavior: Clip.antiAlias,
       child: Ink(
         decoration: BoxDecoration(

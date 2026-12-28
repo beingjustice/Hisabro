@@ -8,6 +8,7 @@ import '../../../core/widgets/wheels.dart';
 import '../../../app/providers.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/glass_border.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/select_field.dart';
 import '../../../core/widgets/sheets.dart';
@@ -305,12 +306,10 @@ class _DayButton extends StatelessWidget {
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? scheme.primary : scheme.surfaceContainer,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Corners.badge),
-          side: BorderSide(
-            color: selected ? scheme.primary : scheme.outlineVariant,
-          ),
+        color: selected ? scheme.primary : AppTheme.glass(scheme),
+        shape: GlassBorder(
+          Corners.badge,
+          isLight: !selected && scheme.brightness == Brightness.light,
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

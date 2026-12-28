@@ -29,7 +29,7 @@ import 'package:hisabro/features/bills/domain/bill.dart';
 import 'package:hisabro/features/debts/domain/debt.dart';
 import 'package:hisabro/features/lock/app_lock.dart';
 import 'package:hisabro/features/lock/lock_gate.dart';
-import 'package:hisabro/features/shopping/data/bazar_pdf.dart';
+import 'package:hisabro/features/shopping/data/bazar_bill.dart';
 import 'package:hisabro/features/shopping/domain/shopping.dart';
 import 'package:hisabro/features/transactions/domain/transaction_entry.dart';
 import 'package:material_ui/material_ui.dart';
@@ -353,8 +353,13 @@ void main() {
           for (final l in await shopping.listsOn(space, DateTime.now()))
             (l, await shopping.items(l.id)),
         ];
-        await File('$_out/$mode-bazar.pdf')
-            .writeAsBytes(await buildBazarPdf(bazar));
+        for (final format in BillFormat.values) {
+          await File('$_out/$mode-bazar.${format.name}')
+              .writeAsBytes(await buildBazarBill(bazar, format));
+        }
+        await File('$_out/$mode-bill.png').writeAsBytes(
+          await buildBazarBill(bazar.take(1).toList(), BillFormat.png),
+        );
       });
       await tap(_text('Rice'));
       await keyboard(true);
@@ -463,6 +468,9 @@ Future<void> _loadFonts() async {
   await load('Roboto', [
     for (final w in ['Regular', 'Medium', 'Bold'])
       'assets/fonts/roboto/Roboto-$w.ttf',
+  ]);
+  await load('Anek', [
+    for (final w in ['Regular', 'Bold']) 'assets/fonts/anek/AnekBangla-$w.ttf',
   ]);
   await load('Kalpurush', ['assets/fonts/kalpurush/Kalpurush.ttf']);
   await load('MaterialIcons', ['$sdkFonts/MaterialIcons-Regular.otf']);

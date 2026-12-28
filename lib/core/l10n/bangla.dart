@@ -37,10 +37,19 @@ const bangla = {
   'Print or share': 'প্রিন্ট বা শেয়ার',
   'This list': 'এই লিস্ট',
   'Whole day': 'পুরো দিন',
-  'Items with quantity, price and total, on A4 paper.':
-      'A4 কাগজে জিনিস, পরিমাণ, দাম ও মোট।',
   'Print': 'প্রিন্ট করুন',
-  'Share PDF': 'PDF শেয়ার করুন',
+  'Bazar bill': 'বাজারের বিল',
+  'Still to buy: {count}': 'কিনতে বাকি: {count}টি',
+  'Made with Hisabro': 'Hisabro দিয়ে বানানো',
+  'A bill on A4 paper, ready to print.': 'A4 কাগজে বিল, প্রিন্টের জন্য তৈরি।',
+  'A picture of the bill, only as long as the list.':
+      'বিলের ছবি, লিস্ট যতটুকু ঠিক ততটুকু।',
+  'Download': 'ডাউনলোড করুন',
+  'Share': 'শেয়ার করুন',
+  'Saved in Downloads, folder Hisabro':
+      'Downloads-এর Hisabro ফোল্ডারে সেভ হয়েছে',
+  'Saved in your gallery, folder Hisabro':
+      'গ্যালারির Hisabro ফোল্ডারে সেভ হয়েছে',
   'This day already has a list with this name':
       'এই দিনে এই নামের লিস্ট আগেই আছে',
   'List {number}': 'লিস্ট {number}',

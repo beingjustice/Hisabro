@@ -37,7 +37,7 @@
 - **Planning:** monthly budgets, repeating bills, savings goals, and money you
   lent or borrowed.
 - **Several lists a day:** morning and evening bazar stay apart, and one list or
-  the whole day can be printed or shared as a PDF.
+  the whole day becomes a bill to print, or to save and share as PDF, PNG or JPG.
 - **Reports:** charts by month, category and space, exported as PDF or Excel.
 - **Alarms:** your own times, days, ringtone and snooze.
 - **Backup:** sign in with Google and it runs by itself. A new phone gets

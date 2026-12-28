@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
+import 'glass_border.dart';
 
 abstract final class Insets {
   static const xs = 4.0;
@@ -149,6 +150,11 @@ abstract final class AppTheme {
     labelSmall: t.labelSmall?.copyWith(letterSpacing: 0, fontSize: 12.5),
   );
 
+  /// What cards and other panes of glass are filled with.
+  static Color glass(ColorScheme scheme) => scheme.surfaceContainer.withValues(
+    alpha: scheme.brightness == Brightness.light ? 0.5 : 0.55,
+  );
+
   static ThemeData _build(ColorScheme scheme) {
     final control = BorderRadius.circular(Corners.control);
     OutlineInputBorder border(Color color, [double width = 1]) =>
@@ -163,6 +169,9 @@ abstract final class AppTheme {
       fontWeight: FontWeight.w600,
     );
     final isLight = scheme.brightness == Brightness.light;
+    final pane = glass(scheme);
+    final rim = Colors.white.withValues(alpha: isLight ? 0.9 : 0.12);
+    final capsule = GlassBorder(100, isLight: isLight);
     final base = ThemeData(
       // iPhone behaviour on every phone: pages slide in, lists bounce, switches
       // and spinners look like Apple's.
@@ -221,18 +230,11 @@ abstract final class AppTheme {
         style: IconButton.styleFrom(foregroundColor: scheme.onSurface),
       ),
       cardTheme: CardThemeData(
-        color: scheme.surfaceContainer.withValues(alpha: 0.74),
+        color: pane,
         elevation: 0,
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Corners.card),
-          side: BorderSide(
-            color: scheme.brightness == Brightness.light
-                ? Colors.white
-                : Colors.white.withValues(alpha: 0.09),
-          ),
-        ),
+        shape: GlassBorder(Corners.card, isLight: isLight),
       ),
       listTileTheme: ListTileThemeData(
         iconColor: scheme.onSurfaceVariant,
@@ -255,22 +257,22 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: scheme.surfaceContainer,
+        fillColor: pane,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: Insets.md,
           vertical: 18,
         ),
-        border: border(scheme.outlineVariant),
-        enabledBorder: border(scheme.outlineVariant),
+        border: border(rim),
+        enabledBorder: border(rim),
         focusedBorder: border(scheme.primary, 1.5),
         errorBorder: border(scheme.error),
         focusedErrorBorder: border(scheme.error, 1.5),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: scheme.surfaceContainer,
+        backgroundColor: pane,
         selectedColor: scheme.secondaryContainer,
-        side: BorderSide(color: scheme.outlineVariant),
-        shape: const StadiumBorder(),
+        side: BorderSide.none,
+        shape: capsule,
         labelStyle: text.bodyMedium?.copyWith(color: scheme.onSurface),
         secondaryLabelStyle: text.bodyMedium?.copyWith(
           color: scheme.onSecondaryContainer,
@@ -282,16 +284,16 @@ abstract final class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(54),
-          shape: const StadiumBorder(),
+          shape: GlassBorder(100, isLight: false),
           textStyle: buttonText,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size.fromHeight(54),
-          backgroundColor: scheme.surfaceContainer,
-          side: BorderSide(color: scheme.outlineVariant),
-          shape: const StadiumBorder(),
+          backgroundColor: pane,
+          side: BorderSide.none,
+          shape: capsule,
           textStyle: buttonText,
         ),
       ),

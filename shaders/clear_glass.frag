@@ -58,10 +58,13 @@ void main() {
   color.b = behind(at + shift * 1.07).b;
 
   // Paler in the middle, where the text is, and clear along the edge.
-  color.rgb = mix(color.rgb, uTint.rgb, uTint.a * (1.0 - 0.75 * t));
+  // While a page fades in there may be nothing behind, hence the alpha.
+  float strength = uTint.a * (1.0 - 0.75 * t);
+  color.rgb = mix(color.rgb, uTint.rgb, strength);
+  color.a = mix(color.a, 1.0, strength);
   // Light from the top left on the edge, and its reflection opposite.
   float facing = dot(outward, normalize(vec2(-0.5, -1.0)));
   float light = pow(abs(facing), 2.0) * (facing > 0.0 ? 0.30 : 0.16);
-  color.rgb += light * pow(t, 5.0);
-  fragColor = vec4(color.rgb, 1.0);
+  color.rgb = min(color.rgb + light * pow(t, 5.0), vec3(color.a));
+  fragColor = color;
 }

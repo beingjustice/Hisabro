@@ -12,7 +12,7 @@ import '../../../core/documents/share_document.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/sheets.dart';
-import '../data/bazar_pdf.dart';
+import '../data/bazar_bill.dart';
 import '../domain/shopping.dart';
 
 /// Adds a bazar list and closes with its id, or renames [list].
@@ -118,16 +118,36 @@ class PrintSheet extends ConsumerStatefulWidget {
 
 class _PrintSheetState extends ConsumerState<PrintSheet> {
   var _wholeDay = false;
+  var _format = BillFormat.pdf;
 
   Future<void> _make(Future<void> Function(String, Uint8List) use) async {
     final shopping = ref.read(shoppingRepositoryProvider);
     final lists = _wholeDay ? widget.onDay : [widget.list];
-    final bytes = await buildBazarPdf([
+    final bytes = await buildBazarBill([
       for (final l in lists) (l, await shopping.items(l.id)),
-    ]);
+    ], _format);
     final day = DateFormat('yyyy-MM-dd').format(widget.list.day);
-    await use('Hisabro-bazar-$day.pdf', bytes);
+    await use('Hisabro-bazar-$day.${_format.name}', bytes);
     if (mounted) Navigator.pop(context);
+  }
+
+  Future<void> _share(String name, Uint8List bytes) =>
+      shareDocument(name, _format.mimeType, bytes);
+
+  Future<void> _download(String name, Uint8List bytes) async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (!await saveDocument(name, _format.mimeType, bytes)) {
+      return _share(name, bytes);
+    }
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          _format == BillFormat.pdf
+              ? 'Saved in Downloads, folder Hisabro'.tr
+              : 'Saved in your gallery, folder Hisabro'.tr,
+        ),
+      ),
+    );
   }
 
   @override
@@ -140,19 +160,31 @@ class _PrintSheetState extends ConsumerState<PrintSheet> {
           value: _wholeDay,
           onChanged: (v) => setState(() => _wholeDay = v),
         ),
+      Segments<BillFormat>(
+        options: [for (final f in BillFormat.values) (f, f.name.toUpperCase())],
+        value: _format,
+        onChanged: (v) => setState(() => _format = v),
+      ),
       Text(
-        'Items with quantity, price and total, on A4 paper.'.tr,
+        _format == BillFormat.pdf
+            ? 'A bill on A4 paper, ready to print.'.tr
+            : 'A picture of the bill, only as long as the list.'.tr,
+        textAlign: TextAlign.center,
         style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
       ),
-      if (defaultTargetPlatform == TargetPlatform.android)
-        SubmitButton(label: 'Print'.tr, onSubmit: () => _make(printPdf)),
+      SubmitButton(label: 'Download'.tr, onSubmit: () => _make(_download)),
       SubmitButton(
-        label: 'Share PDF'.tr,
+        label: 'Share'.tr,
         isSecondary: true,
-        onSubmit: () => _make(
-          (name, bytes) => shareDocument(name, 'application/pdf', bytes),
-        ),
+        onSubmit: () => _make(_share),
       ),
+      if (_format == BillFormat.pdf &&
+          defaultTargetPlatform == TargetPlatform.android)
+        SubmitButton(
+          label: 'Print'.tr,
+          isSecondary: true,
+          onSubmit: () => _make(printPdf),
+        ),
     ],
   );
 }

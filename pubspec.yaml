@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.9+109
+version: 1.0.10+110
 
 environment:
   sdk: ^3.14.0
@@ -50,6 +50,7 @@ dependencies:
   flutter_local_notifications: ^23.2.0
   timezone: ^0.11.2
   pdf: ^3.12.0
+  image: ^4.3.0
   excel: ^4.0.6
   image_picker: ^1.2.4
   local_auth: ^3.0.4
@@ -90,6 +91,7 @@ flutter:
   assets:
     - assets/fonts/kalpurush/OFL.txt
     - assets/fonts/roboto/LICENSE.txt
+    - assets/fonts/anek/OFL.txt
 
   shaders:
     - shaders/clear_glass.frag
@@ -98,6 +100,12 @@ flutter:
     - family: Kalpurush
       fonts:
         - asset: assets/fonts/kalpurush/Kalpurush.ttf
+    # For printed bills and reports.
+    - family: Anek
+      fonts:
+        - asset: assets/fonts/anek/AnekBangla-Regular.ttf
+        - asset: assets/fonts/anek/AnekBangla-Bold.ttf
+          weight: 700
     - family: Roboto
       fonts:
         - asset: assets/fonts/roboto/Roboto-Regular.ttf

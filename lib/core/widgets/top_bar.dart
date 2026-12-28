@@ -2,7 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
-import 'glass.dart';
+import 'clear_glass.dart';
 
 /// The top of every page: a large title on the pages of the menu, otherwise a
 /// centred one between round glass buttons.
@@ -85,41 +85,21 @@ class BarButton extends StatelessWidget {
   );
 }
 
-/// Not blurred: the bar already fades what is behind the buttons, and each
-/// blur costs time in every frame.
+/// Shared, because the buttons of a bar lie beside each other.
+final _backdrop = BackdropKey();
+
 class _RoundGlass extends StatelessWidget {
   const _RoundGlass({required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final isLight = scheme.brightness == Brightness.light;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isLight ? 0.09 : 0.35),
-            blurRadius: 14,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: CustomPaint(
-        foregroundPainter: GlassRim(
-          BorderRadius.circular(BarButton.size / 2),
-          isLight: isLight,
-        ),
-        child: Material(
-          color: isLight ? Colors.white : scheme.surfaceContainerHighest,
-          shape: const CircleBorder(),
-          child: SizedBox.square(dimension: BarButton.size, child: child),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ClearGlass(
+    radius: BarButton.size / 2,
+    tint: 0.4,
+    backdrop: _backdrop,
+    child: SizedBox.square(dimension: BarButton.size, child: child),
+  );
 }
 
 class MenuAction {
@@ -198,9 +178,10 @@ class _Menu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Glass(
-      borderRadius: BorderRadius.circular(26),
-      opacity: 0.8,
+    return ClearGlass(
+      radius: 26,
+      tint: 0.55,
+      blur: 7,
       child: IntrinsicWidth(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: Insets.sm),

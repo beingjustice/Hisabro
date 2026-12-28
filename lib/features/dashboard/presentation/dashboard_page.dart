@@ -9,6 +9,7 @@ import '../../../core/widgets/glass.dart';
 import '../../../app/providers.dart';
 import '../../../core/money/money.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/glass_border.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/cards.dart';
 import '../../bills/presentation/bills_page.dart';
@@ -176,10 +177,12 @@ class _QuickAction extends StatelessWidget {
               Container(
                 width: 54,
                 height: 54,
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainer,
-                  border: Border.all(color: scheme.outlineVariant),
-                  borderRadius: BorderRadius.circular(18),
+                decoration: ShapeDecoration(
+                  color: AppTheme.glass(scheme),
+                  shape: GlassBorder(
+                    18,
+                    isLight: scheme.brightness == Brightness.light,
+                  ),
                 ),
                 child: Icon(icon, size: 22, color: scheme.primary),
               ),

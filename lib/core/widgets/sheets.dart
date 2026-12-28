@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'glass.dart';
+import 'clear_glass.dart';
 import '../../features/transactions/domain/not_enough_money.dart';
 import '../theme/app_theme.dart';
 import '../l10n/l10n.dart';
@@ -12,7 +12,7 @@ Future<T?> showAppSheet<T>(BuildContext context, Widget child) =>
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.32),
+      barrierColor: Colors.black.withValues(alpha: 0.2),
       builder: (_) => _GlassSheet(child: child),
     );
 
@@ -25,11 +25,11 @@ class _GlassSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.all(Insets.sm),
-    child: Glass(
-      borderRadius: BorderRadius.circular(36),
+    child: ClearGlass(
+      radius: 36,
       // Forms must stay easy to read over anything.
-      opacity: 0.84,
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      tint: 0.7,
+      blur: 12,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -38,7 +38,8 @@ class _GlassSheet extends StatelessWidget {
             height: 5,
             margin: const EdgeInsets.only(top: Insets.sm, bottom: Insets.sm),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.outline,
+              color: Theme.of(context).colorScheme.onSurface
+                  .withValues(alpha: 0.28),
               borderRadius: BorderRadius.circular(3),
             ),
           ),
@@ -207,7 +208,7 @@ Future<bool> ask(
 }) async {
   final answer = await showDialog<bool>(
     context: context,
-    barrierColor: Colors.black.withValues(alpha: 0.32),
+    barrierColor: Colors.black.withValues(alpha: 0.2),
     builder: (context) {
       final theme = Theme.of(context);
       final scheme = theme.colorScheme;
@@ -227,9 +228,10 @@ Future<bool> ask(
         backgroundColor: Colors.transparent,
         elevation: 0,
         insetPadding: const EdgeInsets.all(40),
-        child: Glass(
-          borderRadius: BorderRadius.circular(34),
-          opacity: 0.84,
+        child: ClearGlass(
+          radius: 34,
+          tint: 0.68,
+          blur: 12,
           child: Padding(
             padding: const EdgeInsets.all(Insets.md),
             child: Column(
