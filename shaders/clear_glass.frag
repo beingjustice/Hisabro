@@ -57,6 +57,10 @@ void main() {
   color.r = behind(at + shift * 0.93).r;
   color.b = behind(at + shift * 1.07).b;
 
+  // Colours look fuller through glass.
+  float grey = dot(color.rgb, vec3(0.299, 0.587, 0.114));
+  color.rgb = clamp(mix(vec3(grey), color.rgb, 1.35), 0.0, color.a);
+
   // Paler in the middle, where the text is, and clear along the edge.
   // While a page fades in there may be nothing behind, hence the alpha.
   float strength = uTint.a * (1.0 - 0.75 * t);

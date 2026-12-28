@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/floating_glass.dart';
 import '../../core/widgets/top_bar.dart';
 
 import '../../core/widgets/glass.dart';
@@ -46,9 +47,8 @@ Future<String?> pickPhoto(BuildContext context, {double maxSize = 1600}) async {
     return picked?.path;
   } catch (_) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not open the photo. Try again.'.tr)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(glassNote('Could not open the photo. Try again.'.tr));
     }
     return null;
   }

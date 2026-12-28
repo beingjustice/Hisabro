@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/glass_border.dart';
 import 'motion.dart';
 
 const _height = 42.0;
@@ -9,12 +10,12 @@ Color _track(ColorScheme scheme) => scheme.onSurface.withValues(
   alpha: scheme.brightness == Brightness.light ? 0.07 : 0.1,
 );
 
-BoxDecoration _thumb(ColorScheme scheme) {
+Decoration _thumb(ColorScheme scheme) {
   final isLight = scheme.brightness == Brightness.light;
-  return BoxDecoration(
-    color: isLight ? Colors.white : Colors.white.withValues(alpha: 0.2),
-    borderRadius: BorderRadius.circular(_height / 2),
-    boxShadow: [
+  return ShapeDecoration(
+    color: Colors.white.withValues(alpha: isLight ? 0.72 : 0.16),
+    shape: GlassBorder(_height / 2, isLight: isLight),
+    shadows: [
       if (isLight)
         BoxShadow(
           color: Colors.black.withValues(alpha: 0.1),

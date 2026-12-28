@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/floating_glass.dart';
 import '../../../core/widgets/segments.dart';
 import '../../../core/widgets/top_bar.dart';
 import '../../../core/widgets/wheels.dart';
@@ -98,100 +99,85 @@ class _DebtFormPageState extends ConsumerState<DebtFormPage> {
     ),
   );
 
-  Widget _form(List<Account> accounts) => SafeArea(
-    child: Form(
-      key: _formKey,
-      child: Column(
+  Widget _form(List<Account> accounts) => Form(
+    key: _formKey,
+    child: FloatingBar(
+      bar: Column(
+        spacing: Insets.sm,
         children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(Insets.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Insets.md,
-                children: [
-                  Segments<DebtDirection>(
-                    options: [
-                      for (final d in DebtDirection.values) (d, d.label),
-                    ],
-                    value: _direction,
-                    onChanged: (v) => setState(() => _direction = v),
-                  ),
-                  TextFormField(
-                    key: const Key('person'),
-                    controller: _person,
-                    maxLength: 60,
-                    textCapitalization: TextCapitalization.words,
-                    decoration: InputDecoration(
-                      labelText: 'Person'.tr,
-                      counterText: '',
-                    ),
-                    validator: (v) => v == null || v.trim().isEmpty
-                        ? 'Enter a name'.tr
-                        : null,
-                  ),
-                  AmountField(
-                    key: const Key('debt-amount'),
-                    controller: _amount,
-                  ),
-                  AccountField(
-                    label: _direction == DebtDirection.lent
-                        ? 'Paid from'.tr
-                        : 'Received in'.tr,
-                    accounts: accounts,
-                    value: _accountId ?? accounts.first.id,
-                    onChanged: (id) => setState(() => _accountId = id),
-                  ),
-                  TextField(
-                    controller: _note,
-                    maxLength: 200,
-                    decoration: InputDecoration(
-                      labelText: 'Note (optional)'.tr,
-                      counterText: '',
-                    ),
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(LucideIcons.calendar),
-                    title: Text('Due date'.tr),
-                    subtitle: Text(
-                      _dueAt == null
-                          ? 'Not set'.tr
-                          : formatDate('EEE, d MMM yyyy', _dueAt!),
-                    ),
-                    trailing: _dueAt == null
-                        ? const Icon(LucideIcons.chevronRight)
-                        : IconButton(
-                            tooltip: 'Clear due date'.tr,
-                            icon: const Icon(LucideIcons.x),
-                            onPressed: () => setState(() => _dueAt = null),
-                          ),
-                    onTap: _pickDue,
-                  ),
-                ],
-              ),
+          if (_failed)
+            Text(
+              'Could not save. Please try again.'.tr,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(Insets.md),
-            child: Column(
-              spacing: Insets.sm,
-              children: [
-                if (_failed)
-                  Text(
-                    'Could not save. Please try again.'.tr,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                FilledButton(
-                  onPressed: _busy ? null : () => _save(accounts),
-                  child: Text('Save'.tr),
-                ),
-              ],
-            ),
+          FilledButton(
+            onPressed: _busy ? null : () => _save(accounts),
+            child: Text('Save'.tr),
           ),
         ],
+      ),
+      child: Builder(
+        builder: (context) => SingleChildScrollView(
+          padding: PageList.inset(context, const EdgeInsets.all(Insets.md)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Insets.md,
+            children: [
+              Segments<DebtDirection>(
+                options: [for (final d in DebtDirection.values) (d, d.label)],
+                value: _direction,
+                onChanged: (v) => setState(() => _direction = v),
+              ),
+              TextFormField(
+                key: const Key('person'),
+                controller: _person,
+                maxLength: 60,
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(
+                  labelText: 'Person'.tr,
+                  counterText: '',
+                ),
+                validator: (v) =>
+                    v == null || v.trim().isEmpty ? 'Enter a name'.tr : null,
+              ),
+              AmountField(key: const Key('debt-amount'), controller: _amount),
+              AccountField(
+                label: _direction == DebtDirection.lent
+                    ? 'Paid from'.tr
+                    : 'Received in'.tr,
+                accounts: accounts,
+                value: _accountId ?? accounts.first.id,
+                onChanged: (id) => setState(() => _accountId = id),
+              ),
+              TextField(
+                controller: _note,
+                maxLength: 200,
+                decoration: InputDecoration(
+                  labelText: 'Note (optional)'.tr,
+                  counterText: '',
+                ),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(LucideIcons.calendar),
+                title: Text('Due date'.tr),
+                subtitle: Text(
+                  _dueAt == null
+                      ? 'Not set'.tr
+                      : formatDate('EEE, d MMM yyyy', _dueAt!),
+                ),
+                trailing: _dueAt == null
+                    ? const Icon(LucideIcons.chevronRight)
+                    : IconButton(
+                        tooltip: 'Clear due date'.tr,
+                        icon: const Icon(LucideIcons.x),
+                        onPressed: () => setState(() => _dueAt = null),
+                      ),
+                onTap: _pickDue,
+              ),
+            ],
+          ),
+        ),
       ),
     ),
   );

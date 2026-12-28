@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/floating_glass.dart';
 import '../../../core/widgets/segments.dart';
 import '../../../core/widgets/top_bar.dart';
 import '../../../core/widgets/wheels.dart';
@@ -165,13 +166,10 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     }
     if (mounted) context.pop();
     messenger.showSnackBar(
-      SnackBar(
-        content: Text('Entry deleted'.tr),
-        persist: false,
-        action: SnackBarAction(
-          label: 'Undo'.tr,
-          onPressed: () => repository.restore(id),
-        ),
+      glassNote(
+        'Entry deleted'.tr,
+        action: 'Undo'.tr,
+        onAction: () => repository.restore(id),
       ),
     );
   }
@@ -239,139 +237,130 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
         ?.where((s) => s.id == _spaceId)
         .firstOrNull;
     const gap = SizedBox(height: Insets.md);
-    return SafeArea(
-      top: false,
-      child: Column(
+    return FloatingBar(
+      bar: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: Insets.sm,
         children: [
-          Expanded(
-            child: PageList(
-              children: [
-                if (!isTransfer && !isReturn) ...[
-                  Segments<TransactionType>(
-                    options: [
-                      for (final t in TransactionType.inSpace) (t, t.label),
-                    ],
-                    value: _type,
-                    onChanged: (v) => setState(() {
-                      _type = v;
-                      _categoryId = null;
-                      _error = null;
-                    }),
-                  ),
-                  const SizedBox(height: Insets.lg),
-                ],
-                TextField(
-                  key: const Key('amount'),
-                  controller: _amount,
-                  autofocus: _existing == null,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  inputFormatters: [...numberInput],
-                  style: theme.textTheme.headlineMedium,
-                  decoration: InputDecoration(
-                    labelText: 'Amount'.tr,
-                    helperText:
-                        (_type == TransactionType.expense || isReturn) &&
-                            space != null
-                        ? '{amount} left'.trArgs({
-                            'amount': Money.format(space.balanceMinor),
-                          })
-                        : null,
-                    prefixText: '${Money.symbol} ',
-                  ),
-                ),
-                gap,
-                AccountField(
-                  label: isTransfer ? 'From account'.tr : 'Account'.tr,
-                  accounts: accounts,
-                  value: _accountId ?? accounts.first.id,
-                  onChanged: (id) => setState(() => _accountId = id),
-                ),
-                if (isTransfer) ...[
-                  gap,
-                  AccountField(
-                    label: 'To account'.tr,
-                    accounts: accounts,
-                    value: _toAccountId,
-                    onChanged: (id) => setState(() => _toAccountId = id),
-                  ),
-                ] else if (!isReturn) ...[
-                  gap,
-                  Text('Category'.tr, style: theme.textTheme.labelLarge),
-                  const SizedBox(height: Insets.sm),
-                  Wrap(
-                    spacing: Insets.sm,
-                    children: [
-                      for (final c in categories)
-                        if (c.type == _type &&
-                            (c.iconKey != groceriesIconKey ||
-                                c.id == _existing?.categoryId))
-                          ChoiceChip(
-                            avatar: Icon(categoryIcon(c.iconKey), size: 18),
-                            label: Text(c.name.trName),
-                            showCheckmark: false,
-                            selected: _categoryId == c.id,
-                            onSelected: (_) =>
-                                setState(() => _categoryId = c.id),
-                          ),
-                    ],
-                  ),
-                  if (_existing != null) ...[
-                    gap,
-                    SpaceField(
-                      value: _spaceId,
-                      onChanged: (id) => setState(() => _spaceId = id),
-                    ),
-                  ],
-                ],
-                gap,
-                TextField(
-                  controller: _note,
-                  maxLength: 200,
-                  decoration: InputDecoration(
-                    labelText: 'Note (optional)'.tr,
-                    counterText: '',
-                  ),
-                ),
-                gap,
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(LucideIcons.calendar),
-                  title: Text(formatDate('EEE, d MMM yyyy', _date)),
-                  trailing: const Icon(LucideIcons.chevronRight),
-                  onTap: _pickDate,
-                ),
-                if (ref.watch(receiptStoreProvider) case final receipts?)
-                  ReceiptField(
-                    photo: switch ((_pickedPath, _receiptName)) {
-                      (final path?, _) => File(path),
-                      (_, final name?) => receipts.file(name),
-                      _ => null,
-                    },
-                    onChanged: (path) => setState(() {
-                      _pickedPath = path;
-                      if (path == null) _receiptName = null;
-                    }),
-                  ),
-              ],
+          if (_error case final error?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, Insets.xs, 12, 0),
+              child: Text(
+                error,
+                style: TextStyle(color: theme.colorScheme.error),
+              ),
+            ),
+          FilledButton(
+            onPressed: _busy ? null : () => _save(accounts),
+            child: Text('Save'.tr),
+          ),
+        ],
+      ),
+      child: PageList(
+        children: [
+          if (!isTransfer && !isReturn) ...[
+            Segments<TransactionType>(
+              options: [for (final t in TransactionType.inSpace) (t, t.label)],
+              value: _type,
+              onChanged: (v) => setState(() {
+                _type = v;
+                _categoryId = null;
+                _error = null;
+              }),
+            ),
+            const SizedBox(height: Insets.lg),
+          ],
+          TextField(
+            key: const Key('amount'),
+            controller: _amount,
+            autofocus: _existing == null,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [...numberInput],
+            style: theme.textTheme.headlineMedium,
+            decoration: InputDecoration(
+              labelText: 'Amount'.tr,
+              helperText:
+                  (_type == TransactionType.expense || isReturn) &&
+                      space != null
+                  ? '{amount} left'.trArgs({
+                      'amount': Money.format(space.balanceMinor),
+                    })
+                  : null,
+              prefixText: '${Money.symbol} ',
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.all(Insets.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          gap,
+          AccountField(
+            label: isTransfer ? 'From account'.tr : 'Account'.tr,
+            accounts: accounts,
+            value: _accountId ?? accounts.first.id,
+            onChanged: (id) => setState(() => _accountId = id),
+          ),
+          if (isTransfer) ...[
+            gap,
+            AccountField(
+              label: 'To account'.tr,
+              accounts: accounts,
+              value: _toAccountId,
+              onChanged: (id) => setState(() => _toAccountId = id),
+            ),
+          ] else if (!isReturn) ...[
+            gap,
+            Text('Category'.tr, style: theme.textTheme.labelLarge),
+            const SizedBox(height: Insets.sm),
+            Wrap(
               spacing: Insets.sm,
               children: [
-                if (_error case final error?)
-                  Text(error, style: TextStyle(color: theme.colorScheme.error)),
-                FilledButton(
-                  onPressed: _busy ? null : () => _save(accounts),
-                  child: Text('Save'.tr),
-                ),
+                for (final c in categories)
+                  if (c.type == _type &&
+                      (c.iconKey != groceriesIconKey ||
+                          c.id == _existing?.categoryId))
+                    ChoiceChip(
+                      avatar: Icon(categoryIcon(c.iconKey), size: 18),
+                      label: Text(c.name.trName),
+                      showCheckmark: false,
+                      selected: _categoryId == c.id,
+                      onSelected: (_) => setState(() => _categoryId = c.id),
+                    ),
               ],
             ),
+            if (_existing != null) ...[
+              gap,
+              SpaceField(
+                value: _spaceId,
+                onChanged: (id) => setState(() => _spaceId = id),
+              ),
+            ],
+          ],
+          gap,
+          TextField(
+            controller: _note,
+            maxLength: 200,
+            decoration: InputDecoration(
+              labelText: 'Note (optional)'.tr,
+              counterText: '',
+            ),
           ),
+          gap,
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(LucideIcons.calendar),
+            title: Text(formatDate('EEE, d MMM yyyy', _date)),
+            trailing: const Icon(LucideIcons.chevronRight),
+            onTap: _pickDate,
+          ),
+          if (ref.watch(receiptStoreProvider) case final receipts?)
+            ReceiptField(
+              photo: switch ((_pickedPath, _receiptName)) {
+                (final path?, _) => File(path),
+                (_, final name?) => receipts.file(name),
+                _ => null,
+              },
+              onChanged: (path) => setState(() {
+                _pickedPath = path;
+                if (path == null) _receiptName = null;
+              }),
+            ),
         ],
       ),
     );

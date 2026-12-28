@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'floating_glass.dart';
 import 'clear_glass.dart';
 import '../../features/transactions/domain/not_enough_money.dart';
 import '../theme/app_theme.dart';
@@ -12,7 +13,7 @@ Future<T?> showAppSheet<T>(BuildContext context, Widget child) =>
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.2),
+      barrierColor: Colors.black.withValues(alpha: 0.14),
       builder: (_) => _GlassSheet(child: child),
     );
 
@@ -27,9 +28,9 @@ class _GlassSheet extends StatelessWidget {
     padding: const EdgeInsets.all(Insets.sm),
     child: ClearGlass(
       radius: 36,
-      // Forms must stay easy to read over anything.
-      tint: 0.7,
-      blur: 12,
+      // Letters behind would mix with those of the sheet, colours do not.
+      tint: 0.5,
+      blur: 9,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -208,7 +209,7 @@ Future<bool> ask(
 }) async {
   final answer = await showDialog<bool>(
     context: context,
-    barrierColor: Colors.black.withValues(alpha: 0.2),
+    barrierColor: Colors.black.withValues(alpha: 0.14),
     builder: (context) {
       final theme = Theme.of(context);
       final scheme = theme.colorScheme;
@@ -230,8 +231,8 @@ Future<bool> ask(
         insetPadding: const EdgeInsets.all(40),
         child: ClearGlass(
           radius: 34,
-          tint: 0.68,
-          blur: 12,
+          tint: 0.5,
+          blur: 9,
           child: Padding(
             padding: const EdgeInsets.all(Insets.md),
             child: Column(
@@ -302,9 +303,8 @@ Future<bool> confirmDelete(
     return true;
   } catch (_) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not delete. Please try again.'.tr)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(glassNote('Could not delete. Please try again.'.tr));
     }
     return false;
   }

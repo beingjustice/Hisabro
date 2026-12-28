@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/floating_glass.dart';
 import '../../../core/widgets/top_bar.dart';
 
 import '../../../core/widgets/glass.dart';
@@ -62,9 +63,8 @@ class _SpacePageState extends ConsumerState<SpacePage> {
       context.push('/bazar-list/$id');
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not open the list. Try again.'.tr)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(glassNote('Could not open the list. Try again.'.tr));
     }
   }
 
@@ -136,50 +136,36 @@ class _SpacePageState extends ConsumerState<SpacePage> {
           ),
         ],
       ),
-      body: SafeArea(
-        top: false,
-        child: Column(
+      body: FloatingBar(
+        bar: Row(
+          spacing: Insets.sm,
           children: [
             Expanded(
-              child: AsyncView(
-                value: ref.watch(provider),
-                onRetry: () => ref.invalidate(provider),
-                builder: (lists) => AsyncView(
-                  value: ref.watch(transactionsProvider),
-                  onRetry: () => ref.invalidate(transactionsProvider),
-                  builder: (entries) => _content(
-                    lists,
-                    entries,
-                    space?.balanceMinor ?? 0,
-                    isPersonal,
-                  ),
+              child: OutlinedButton(
+                onPressed: () => context.push(
+                  '/space/${widget.id}/add',
+                  extra: isPersonal && space!.balanceMinor <= 0,
                 ),
+                child: Text('Add entry'.tr),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(Insets.md),
-              child: Row(
-                spacing: Insets.sm,
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => context.push(
-                        '/space/${widget.id}/add',
-                        extra: isPersonal && space!.balanceMinor <= 0,
-                      ),
-                      child: Text('Add entry'.tr),
-                    ),
-                  ),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: () => _openToday(),
-                      child: Text("Today's bazar".tr),
-                    ),
-                  ),
-                ],
+            Expanded(
+              child: FilledButton(
+                onPressed: () => _openToday(),
+                child: Text("Today's bazar".tr),
               ),
             ),
           ],
+        ),
+        child: AsyncView(
+          value: ref.watch(provider),
+          onRetry: () => ref.invalidate(provider),
+          builder: (lists) => AsyncView(
+            value: ref.watch(transactionsProvider),
+            onRetry: () => ref.invalidate(transactionsProvider),
+            builder: (entries) =>
+                _content(lists, entries, space?.balanceMinor ?? 0, isPersonal),
+          ),
         ),
       ),
     );
@@ -215,7 +201,12 @@ class _SpacePageState extends ConsumerState<SpacePage> {
       ),
     );
     return PageList(
-      padding: const EdgeInsets.fromLTRB(Insets.md, Insets.sm, Insets.md, 0),
+      padding: const EdgeInsets.fromLTRB(
+        Insets.md,
+        Insets.sm,
+        Insets.md,
+        Insets.md,
+      ),
       children: [
         BalanceCard(
           label: 'Left in this space'.tr,

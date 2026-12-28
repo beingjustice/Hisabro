@@ -180,8 +180,8 @@ class _Menu extends StatelessWidget {
     final theme = Theme.of(context);
     return ClearGlass(
       radius: 26,
-      tint: 0.55,
-      blur: 7,
+      tint: 0.5,
+      blur: 6,
       child: IntrinsicWidth(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: Insets.sm),

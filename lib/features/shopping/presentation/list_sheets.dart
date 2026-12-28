@@ -4,6 +4,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/floating_glass.dart';
 import '../../../core/widgets/segments.dart';
 import '../../../core/widgets/wheels.dart';
 
@@ -140,12 +141,10 @@ class _PrintSheetState extends ConsumerState<PrintSheet> {
       return _share(name, bytes);
     }
     messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          _format == BillFormat.pdf
-              ? 'Saved in Downloads, folder Hisabro'.tr
-              : 'Saved in your gallery, folder Hisabro'.tr,
-        ),
+      glassNote(
+        _format == BillFormat.pdf
+            ? 'Saved in Downloads, folder Hisabro'.tr
+            : 'Saved in your gallery, folder Hisabro'.tr,
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/floating_glass.dart';
 import '../../../core/widgets/top_bar.dart';
 import '../../../core/widgets/wheels.dart';
 
@@ -141,12 +142,10 @@ class _BillSheetState extends ConsumerState<_BillSheet> {
     if (mounted) Navigator.pop(context);
     if (!allowed) {
       messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            'Bill saved, but notifications are off. Allow them in your phone '
-                    'settings to get reminders.'
-                .tr,
-          ),
+        glassNote(
+          'Bill saved, but notifications are off. Allow them in your phone '
+                  'settings to get reminders.'
+              .tr,
         ),
       );
     }

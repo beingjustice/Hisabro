@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/floating_glass.dart';
 import '../../../core/widgets/sheets.dart';
 import '../../../core/widgets/top_bar.dart';
 
@@ -66,90 +67,77 @@ class DebtDetailPage extends ConsumerWidget {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final lent = debt.direction == DebtDirection.lent;
-    return SafeArea(
-      top: false,
-      child: Column(
+    return FloatingBar(
+      bar: debt.isSettled
+          ? null
+          : FilledButton(
+              onPressed: () =>
+                  showAppSheet<void>(context, _RepaySheet(debt: debt)),
+              child: Text(
+                lent ? 'Record money received'.tr : 'Record payment'.tr,
+              ),
+            ),
+      child: PageList(
+        padding: EdgeInsets.zero,
         children: [
-          Expanded(
-            child: PageList(
-              padding: EdgeInsets.zero,
+          Padding(
+            padding: const EdgeInsets.all(Insets.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Insets.sm,
               children: [
-                Padding(
-                  padding: const EdgeInsets.all(Insets.md),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: Insets.sm,
-                    children: [
-                      Text(
-                        lent
-                            ? '{name} owes you'.trArgs({'name': debt.person})
-                            : 'You owe {name}'.trArgs({'name': debt.person}),
-                        style: TextStyle(color: muted),
-                      ),
-                      Text(
-                        Money.format(debt.outstandingMinor),
-                        key: const Key('outstanding'),
-                        style: theme.textTheme.displaySmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      LinearProgressIndicator(
-                        value: debt.principalMinor == 0
-                            ? 0
-                            : (debt.repaidMinor / debt.principalMinor).clamp(
-                                0,
-                                1,
-                              ),
-                        minHeight: 6,
-                        borderRadius: BorderRadius.circular(3),
-                        backgroundColor:
-                            theme.colorScheme.surfaceContainerHighest,
-                      ),
-                      Text(
-                        '${'{paid} of {total} repaid'.trArgs({'paid': Money.format(debt.repaidMinor), 'total': Money.format(debt.principalMinor)})} · ${debtStatus(debt)}',
-                        style: TextStyle(color: muted),
-                      ),
-                      if (debt.note.isNotEmpty) Text(debt.note),
-                    ],
+                Text(
+                  lent
+                      ? '{name} owes you'.trArgs({'name': debt.person})
+                      : 'You owe {name}'.trArgs({'name': debt.person}),
+                  style: TextStyle(color: muted),
+                ),
+                Text(
+                  Money.format(debt.outstandingMinor),
+                  key: const Key('outstanding'),
+                  style: theme.textTheme.displaySmall?.copyWith(
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                AsyncView(
-                  value: ref.watch(debtEntriesProvider(id)),
-                  onRetry: () => ref.invalidate(debtEntriesProvider(id)),
-                  builder: (entries) => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Insets.md),
-                    child: CardGroup(
-                      children: [
-                        for (final e in entries)
-                          ListTile(
-                            title: Text(e.type.label),
-                            subtitle: Text(
-                              '${formatDate('d MMM yyyy', e.occurredAt)}'
-                              ' · ${e.accountName.trName}',
-                            ),
-                            trailing: Text(
-                              Money.format(e.amountMinor),
-                              style: theme.textTheme.titleSmall,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
+                LinearProgressIndicator(
+                  value: debt.principalMinor == 0
+                      ? 0
+                      : (debt.repaidMinor / debt.principalMinor).clamp(0, 1),
+                  minHeight: 6,
+                  borderRadius: BorderRadius.circular(3),
+                  backgroundColor: theme.colorScheme.surfaceContainerHighest,
                 ),
+                Text(
+                  '${'{paid} of {total} repaid'.trArgs({'paid': Money.format(debt.repaidMinor), 'total': Money.format(debt.principalMinor)})} · ${debtStatus(debt)}',
+                  style: TextStyle(color: muted),
+                ),
+                if (debt.note.isNotEmpty) Text(debt.note),
               ],
             ),
           ),
-          if (!debt.isSettled)
-            Padding(
-              padding: const EdgeInsets.all(Insets.md),
-              child: FilledButton(
-                onPressed: () =>
-                    showAppSheet<void>(context, _RepaySheet(debt: debt)),
-                child: Text(
-                  lent ? 'Record money received'.tr : 'Record payment'.tr,
-                ),
+          AsyncView(
+            value: ref.watch(debtEntriesProvider(id)),
+            onRetry: () => ref.invalidate(debtEntriesProvider(id)),
+            builder: (entries) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+              child: CardGroup(
+                children: [
+                  for (final e in entries)
+                    ListTile(
+                      title: Text(e.type.label),
+                      subtitle: Text(
+                        '${formatDate('d MMM yyyy', e.occurredAt)}'
+                        ' · ${e.accountName.trName}',
+                      ),
+                      trailing: Text(
+                        Money.format(e.amountMinor),
+                        style: theme.textTheme.titleSmall,
+                      ),
+                    ),
+                ],
               ),
             ),
+          ),
         ],
       ),
     );

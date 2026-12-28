@@ -152,7 +152,7 @@ abstract final class AppTheme {
 
   /// What cards and other panes of glass are filled with.
   static Color glass(ColorScheme scheme) => scheme.surfaceContainer.withValues(
-    alpha: scheme.brightness == Brightness.light ? 0.5 : 0.55,
+    alpha: scheme.brightness == Brightness.light ? 0.4 : 0.45,
   );
 
   static ThemeData _build(ColorScheme scheme) {

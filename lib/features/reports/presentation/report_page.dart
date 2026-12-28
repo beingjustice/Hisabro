@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/floating_glass.dart';
 import '../../../core/widgets/top_bar.dart';
 
 import '../../../core/widgets/glass.dart';
@@ -60,9 +61,8 @@ class _ReportPageState extends ConsumerState<ReportPage> {
       await shareDocument(name, mimeType, await build());
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not make the file. Try again.'.tr)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(glassNote('Could not make the file. Try again.'.tr));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -73,6 +73,7 @@ class _ReportPageState extends ConsumerState<ReportPage> {
   Widget build(BuildContext context) => GlassScaffold(
     appBar: TopBar(title: Text('Report'.tr)),
     body: SafeArea(
+      bottom: false,
       child: AsyncView(
         value: ref.watch(transactionsProvider),
         onRetry: () => ref.invalidate(transactionsProvider),
@@ -85,117 +86,116 @@ class _ReportPageState extends ConsumerState<ReportPage> {
     final theme = Theme.of(context);
     final trend = recentMonths(_windowEnd, all);
     final report = trend.firstWhere((r) => r.month == _month);
-    return Column(
-      children: [
-        Row(
-          children: [
-            IconButton(
-              tooltip: 'Previous month'.tr,
-              icon: const Icon(LucideIcons.chevronLeft),
-              onPressed: () => _select(DateTime(_month.year, _month.month - 1)),
+    return FloatingBar(
+      bar: Row(
+        spacing: Insets.sm,
+        children: [
+          Expanded(
+            child: FilledButton.icon(
+              onPressed: _busy
+                  ? null
+                  : () => _share(
+                      'pdf',
+                      'application/pdf',
+                      () => buildPdfReport(report),
+                    ),
+              icon: const Icon(LucideIcons.fileText),
+              label: const Text('PDF'),
             ),
-            Expanded(
-              child: Text(
-                formatDate('MMMM yyyy', _month),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium,
-              ),
+          ),
+          Expanded(
+            child: FilledButton.icon(
+              onPressed: _busy
+                  ? null
+                  : () => _share(
+                      'xlsx',
+                      'application/vnd.openxmlformats-officedocument'
+                          '.spreadsheetml.sheet',
+                      () async => buildExcelReport(report),
+                    ),
+              icon: const Icon(LucideIcons.sheet),
+              label: const Text('Excel'),
             ),
-            IconButton(
-              tooltip: 'Next month'.tr,
-              icon: const Icon(LucideIcons.chevronRight),
-              onPressed: _month.isBefore(_current)
-                  ? () => _select(DateTime(_month.year, _month.month + 1))
-                  : null,
-            ),
-          ],
-        ),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(Insets.md),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
             children: [
-              PaddedCard(
-                child: Row(
-                  children: [
-                    for (final (label, minor) in [
-                      ('Income', report.incomeMinor),
-                      ('Spent', report.expenseMinor),
-                      ('Left', report.netMinor),
-                    ])
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(label.tr, style: theme.textTheme.bodySmall),
-                            FittedBox(
-                              child: Text(
-                                Money.format(minor),
-                                key: Key('report-$label'),
-                                style: theme.textTheme.titleMedium,
+              IconButton(
+                tooltip: 'Previous month'.tr,
+                icon: const Icon(LucideIcons.chevronLeft),
+                onPressed: () =>
+                    _select(DateTime(_month.year, _month.month - 1)),
+              ),
+              Expanded(
+                child: Text(
+                  formatDate('MMMM yyyy', _month),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+              IconButton(
+                tooltip: 'Next month'.tr,
+                icon: const Icon(LucideIcons.chevronRight),
+                onPressed: _month.isBefore(_current)
+                    ? () => _select(DateTime(_month.year, _month.month + 1))
+                    : null,
+              ),
+            ],
+          ),
+          Expanded(
+            child: PageList(
+              children: [
+                PaddedCard(
+                  child: Row(
+                    children: [
+                      for (final (label, minor) in [
+                        ('Income', report.incomeMinor),
+                        ('Spent', report.expenseMinor),
+                        ('Left', report.netMinor),
+                      ])
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(label.tr, style: theme.textTheme.bodySmall),
+                              FittedBox(
+                                child: Text(
+                                  Money.format(minor),
+                                  key: Key('report-$label'),
+                                  style: theme.textTheme.titleMedium,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: Insets.sm),
-              PaddedCard(
-                child: TrendChart(
-                  months: trend,
-                  selected: _month,
-                  onSelect: _select,
+                const SizedBox(height: Insets.sm),
+                PaddedCard(
+                  child: TrendChart(
+                    months: trend,
+                    selected: _month,
+                    onSelect: _select,
+                  ),
                 ),
-              ),
-              const SizedBox(height: Insets.sm),
-              PaddedCard(
-                child: SpendBars(
-                  title: 'Spending by category'.tr,
-                  spends: report.categories,
-                  total: report.expenseMinor,
-                  empty: 'Nothing spent this month.'.tr,
+                const SizedBox(height: Insets.sm),
+                PaddedCard(
+                  child: SpendBars(
+                    title: 'Spending by category'.tr,
+                    spends: report.categories,
+                    total: report.expenseMinor,
+                    empty: 'Nothing spent this month.'.tr,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(Insets.md),
-          child: Row(
-            spacing: Insets.sm,
-            children: [
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: _busy
-                      ? null
-                      : () => _share(
-                          'pdf',
-                          'application/pdf',
-                          () => buildPdfReport(report),
-                        ),
-                  icon: const Icon(LucideIcons.fileText),
-                  label: const Text('PDF'),
-                ),
-              ),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: _busy
-                      ? null
-                      : () => _share(
-                          'xlsx',
-                          'application/vnd.openxmlformats-officedocument'
-                              '.spreadsheetml.sheet',
-                          () async => buildExcelReport(report),
-                        ),
-                  icon: const Icon(LucideIcons.sheet),
-                  label: const Text('Excel'),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

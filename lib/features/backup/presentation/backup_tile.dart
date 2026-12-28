@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/floating_glass.dart';
 import '../../../app/providers.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/cards.dart';
@@ -27,7 +28,7 @@ Future<void> _signIn(BuildContext context, WidgetRef ref) async {
   final messenger = ScaffoldMessenger.of(context);
   void say(String text) => messenger
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(text)));
+    ..showSnackBar(glassNote(text));
   final account = ref.read(cloudAccountProvider);
   if (account == null) {
     say('Google sign-in is not ready yet.'.tr);

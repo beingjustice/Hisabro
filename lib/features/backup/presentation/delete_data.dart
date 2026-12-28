@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/floating_glass.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/sheets.dart';
 import '../backup_provider.dart';
@@ -44,9 +45,7 @@ class _DeleteDataSheetState extends ConsumerState<_DeleteDataSheet> {
     try {
       await ref.read(backupProvider.notifier).deleteEverything();
       navigator.pop();
-      messenger.showSnackBar(
-        SnackBar(content: Text('All your data is deleted.'.tr)),
-      );
+      messenger.showSnackBar(glassNote('All your data is deleted.'.tr));
     } catch (e) {
       debugPrint('Deleting everything failed: $e');
       if (!mounted) return;

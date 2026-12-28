@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/floating_glass.dart';
 import '../../../core/widgets/top_bar.dart';
 
 import '../../../core/widgets/glass.dart';
@@ -156,67 +157,55 @@ class ShoppingListPage extends ConsumerWidget {
           ),
       ],
     );
-    return SafeArea(
-      top: false,
-      child: Column(
+    return FloatingBar(
+      bar: Column(
+        spacing: Insets.sm,
         children: [
-          Expanded(
-            child: items.isEmpty
-                ? EmptyState(
-                    icon: LucideIcons.listChecks,
-                    title: 'What do you need to buy?'.tr,
-                    message:
-                        'Add items now. Tap one while shopping to enter its '
-                                'price.'
-                            .tr,
-                  )
-                : PageList(
-                    children: [
-                      section('To buy'.tr, items.where((i) => !i.isBought)),
-                      section('Bought'.tr, items.where((i) => i.isBought)),
-                    ],
-                  ),
-          ),
-          const Divider(),
           Padding(
-            padding: const EdgeInsets.all(Insets.md),
-            child: Column(
-              spacing: Insets.sm,
+            padding: const EdgeInsets.fromLTRB(12, Insets.xs, 12, 0),
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Total'.tr,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                    ),
-                    Text(
-                      Money.format(list?.totalMinor ?? 0),
-                      key: const Key('list-total'),
-                      style: theme.textTheme.titleLarge,
-                    ),
-                  ],
+                Expanded(
+                  child: Text('Total'.tr, style: theme.textTheme.titleMedium),
                 ),
-                if (list != null && list.totalMinor > 0)
-                  AccountField(
-                    label: 'Paid from'.tr,
-                    accounts: ref.watch(accountsProvider).value ?? const [],
-                    value: list.accountId,
-                    onChanged: (account) => ref
-                        .read(shoppingRepositoryProvider)
-                        .payFrom(id, account),
-                  ),
-                FilledButton.icon(
-                  onPressed: edit,
-                  icon: const Icon(LucideIcons.plus),
-                  label: Text('Add item'.tr),
+                Text(
+                  Money.format(list?.totalMinor ?? 0),
+                  key: const Key('list-total'),
+                  style: theme.textTheme.titleLarge,
                 ),
               ],
             ),
           ),
+          if (list != null && list.totalMinor > 0)
+            AccountField(
+              label: 'Paid from'.tr,
+              accounts: ref.watch(accountsProvider).value ?? const [],
+              value: list.accountId,
+              onChanged: (account) =>
+                  ref.read(shoppingRepositoryProvider).payFrom(id, account),
+            ),
+          FilledButton.icon(
+            onPressed: edit,
+            icon: const Icon(LucideIcons.plus),
+            label: Text('Add item'.tr),
+          ),
         ],
       ),
+      child: items.isEmpty
+          ? EmptyState(
+              icon: LucideIcons.listChecks,
+              title: 'What do you need to buy?'.tr,
+              message:
+                  'Add items now. Tap one while shopping to enter its '
+                          'price.'
+                      .tr,
+            )
+          : PageList(
+              children: [
+                section('To buy'.tr, items.where((i) => !i.isBought)),
+                section('Bought'.tr, items.where((i) => i.isBought)),
+              ],
+            ),
     );
   }
 }
