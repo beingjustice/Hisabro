@@ -140,11 +140,13 @@ class _LimitSheetState extends ConsumerState<_LimitSheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: Insets.md,
         children: [
-          Text(
-            '{name} budget'.trArgs({
-              'name': widget.budget.category.name.trName,
-            }),
-            style: Theme.of(context).textTheme.titleLarge,
+          Center(
+            child: Text(
+              '{name} budget'.trArgs({
+                'name': widget.budget.category.name.trName,
+              }),
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
           ),
           AmountField(
             key: const Key('limit'),

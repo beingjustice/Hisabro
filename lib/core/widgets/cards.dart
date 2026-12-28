@@ -57,7 +57,7 @@ class IconBadge extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: active
-            ? scheme.secondaryContainer
+            ? scheme.primary.withValues(alpha: 0.14)
             : scheme.onSurface.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(Corners.badge),
       ),
@@ -181,7 +181,7 @@ class BalanceCard extends StatelessWidget {
     // The accent is pale in the dark theme, and white text must stay readable.
     final lift = theme.brightness == Brightness.light ? 0.42 : 0.24;
     return Material(
-      color: base,
+      color: Colors.transparent,
       // The dark card has the edge of dark glass in both themes.
       shape: GlassBorder(28, isLight: false),
       clipBehavior: Clip.antiAlias,
@@ -190,7 +190,15 @@ class BalanceCard extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color.lerp(base, theme.colorScheme.primary, lift)!, base],
+            // Coloured glass: the page shines through a little.
+            colors: [
+              Color.lerp(
+                base,
+                theme.colorScheme.primary,
+                lift,
+              )!.withValues(alpha: 0.8),
+              base.withValues(alpha: 0.86),
+            ],
           ),
         ),
         child: InkWell(

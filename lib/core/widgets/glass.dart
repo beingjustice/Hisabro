@@ -200,18 +200,18 @@ class _Glow extends CustomPainter {
     }
 
     final width = size.width;
-    glow(Offset(width, 0), width * 1.1, scheme.primary, isLight ? 0.34 : 0.26);
+    glow(Offset(width, 0), width * 1.1, scheme.primary, isLight ? 0.44 : 0.34);
     glow(
       Offset(0, width * 1.25),
       width,
       Accent.blue.of(scheme.brightness),
-      isLight ? 0.24 : 0.15,
+      isLight ? 0.34 : 0.22,
     );
     glow(
       Offset(width, size.height),
       width * 1.1,
       scheme.primary,
-      isLight ? 0.2 : 0.14,
+      isLight ? 0.28 : 0.2,
     );
   }
 

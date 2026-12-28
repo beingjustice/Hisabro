@@ -12,24 +12,17 @@ import 'glass.dart';
 /// For what floats over the page. Each one reads the screen again, so cards,
 /// which have nothing but soft colour behind them, use a [GlassBorder] instead.
 ///
-/// Without [blur] text on it needs a [halo].
+/// There is one recipe for the whole app. Text on it needs a [halo] where
+/// sharp letters can scroll behind.
 class ClearGlass extends StatelessWidget {
   const ClearGlass({
     super.key,
     required this.radius,
-    this.tint,
-    this.blur = 0,
     this.backdrop,
     required this.child,
   });
 
   final double radius;
-
-  /// How strongly the middle is coloured, from 0 to 1.
-  final double? tint;
-
-  /// For glass with a lot to read on it.
-  final double blur;
 
   /// Glasses with the same key read the screen only once. They must not lie
   /// over each other.
@@ -66,7 +59,7 @@ class ClearGlass extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final isLight = scheme.brightness == Brightness.light;
     final tint = scheme.surfaceContainer.withValues(
-      alpha: this.tint ?? (isLight ? 0.6 : 0.68),
+      alpha: isLight ? 0.42 : 0.5,
     );
     final content = CustomPaint(
       foregroundPainter: GlassRim(corners, isLight: isLight),
@@ -78,41 +71,25 @@ class ClearGlass extends StatelessWidget {
       painter: _Shadow(corners, isLight: isLight),
       child: ClipRRect(
         borderRadius: corners,
-        child: _blurred(
-          lens == null
-              ? ColoredBox(color: tint, child: content)
-              : _Lens(
-                  program: lens,
-                  radius: radius,
-                  tint: tint,
-                  pixelRatio: MediaQuery.devicePixelRatioOf(context),
-                  backdrop: backdrop,
-                  // Sheets rise, menus grow, and a page moves aside when another
-                  // one slides over it.
-                  movements: [?route?.animation, ?route?.secondaryAnimation],
-                  child: content,
-                ),
-          lens == null && blur == 0 ? 4 : blur,
-        ),
+        child: lens == null
+            ? BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+                child: ColoredBox(color: tint, child: content),
+              )
+            : _Lens(
+                program: lens,
+                radius: radius,
+                tint: tint,
+                pixelRatio: MediaQuery.devicePixelRatioOf(context),
+                backdrop: backdrop,
+                // Sheets rise, menus grow, and a page moves aside when another
+                // one slides over it.
+                movements: [?route?.animation, ?route?.secondaryAnimation],
+                child: content,
+              ),
       ),
     );
   }
-
-  /// Beside [child] and not around it, because the lens needs the whole screen
-  /// as what is behind it.
-  Widget _blurred(Widget child, double sigma) => sigma == 0
-      ? child
-      : Stack(
-          children: [
-            Positioned.fill(
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-                child: const SizedBox.expand(),
-              ),
-            ),
-            child,
-          ],
-        );
 }
 
 /// Only around the glass, which would show it through.
@@ -235,7 +212,7 @@ class _RenderLens extends RenderProxyBox {
     final scale = size.width == 0 ? 1.0 : place.width / size.width;
     final radius = _look.radius * scale * ratio;
     // A large pane does not have a wider edge than a small one.
-    final bevel = math.min(radius * 0.62, 21 * scale * ratio);
+    final bevel = math.min(radius * 0.7, 25 * scale * ratio);
     final tint = _look.tint;
     final values = [
       place.left * ratio,
@@ -244,7 +221,7 @@ class _RenderLens extends RenderProxyBox {
       place.height * ratio,
       radius,
       bevel,
-      bevel * 1.85,
+      bevel * 2.1,
       tint.r,
       tint.g,
       tint.b,

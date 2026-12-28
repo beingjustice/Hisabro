@@ -257,6 +257,12 @@ void main() {
         await shot('settings-backup');
         await back();
       }
+      await tap(_text('Appearance'));
+      await shot('theme');
+      await back();
+      await tap(_text('Language'));
+      await shot('language');
+      await back();
       await tap(_text('App lock'));
       await shot('lock');
       await tap(_text('PIN'));

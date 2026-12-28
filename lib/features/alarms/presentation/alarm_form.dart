@@ -400,7 +400,15 @@ class _SoundSheetState extends State<_SoundSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Insets.md,
         children: [
-          Text('Sound'.tr, style: Theme.of(context).textTheme.titleLarge),
+          SizedBox(
+            height: 44,
+            child: Center(
+              child: Text(
+                'Sound'.tr,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ),
+          ),
           Flexible(
             child: ListView(
               shrinkWrap: true,

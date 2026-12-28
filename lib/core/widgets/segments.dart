@@ -13,7 +13,7 @@ Color _track(ColorScheme scheme) => scheme.onSurface.withValues(
 Decoration _thumb(ColorScheme scheme) {
   final isLight = scheme.brightness == Brightness.light;
   return ShapeDecoration(
-    color: Colors.white.withValues(alpha: isLight ? 0.72 : 0.16),
+    color: Colors.white.withValues(alpha: isLight ? 0.5 : 0.16),
     shape: GlassBorder(_height / 2, isLight: isLight),
     shadows: [
       if (isLight)

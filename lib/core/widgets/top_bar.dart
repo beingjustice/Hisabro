@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'clear_glass.dart';
+import 'soft_behind.dart';
 
 /// The top of every page: a large title on the pages of the menu, otherwise a
 /// centred one between round glass buttons.
@@ -96,7 +97,6 @@ class _RoundGlass extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ClearGlass(
     radius: BarButton.size / 2,
-    tint: 0.4,
     backdrop: _backdrop,
     child: SizedBox.square(dimension: BarButton.size, child: child),
   );
@@ -125,38 +125,35 @@ class MoreButton extends StatelessWidget {
   Future<void> _open(BuildContext context) async {
     final button = context.findRenderObject()! as RenderBox;
     final corner = button.localToGlobal(Offset(button.size.width, 0));
-    final themes = InheritedTheme.capture(
-      from: context,
-      to: Navigator.of(context, rootNavigator: true).context,
-    );
-    final picked = await showGeneralDialog<MenuAction>(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-      barrierColor: Colors.black.withValues(alpha: 0.08),
-      transitionDuration: const Duration(milliseconds: 240),
-      pageBuilder: (context, _, _) => themes.wrap(
-        Stack(
-          children: [
-            Positioned(
-              top: corner.dy,
-              right: MediaQuery.sizeOf(context).width - corner.dx,
-              child: _Menu(actions: actions),
-            ),
-          ],
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final themes = InheritedTheme.capture(from: context, to: navigator.context);
+    final picked = await navigator.push(
+      SoftMenuRoute<MenuAction>(
+        barrierLabel: MaterialLocalizations.of(context)
+            .modalBarrierDismissLabel,
+        pageBuilder: (context, _, _) => themes.wrap(
+          Stack(
+            children: [
+              Positioned(
+                top: corner.dy,
+                right: MediaQuery.sizeOf(context).width - corner.dx,
+                child: _Menu(actions: actions),
+              ),
+            ],
+          ),
         ),
-      ),
-      transitionBuilder: (_, animation, _, child) => ScaleTransition(
-        scale: CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutBack,
-          reverseCurve: Curves.easeInCubic,
+        transitionBuilder: (_, animation, _, child) => ScaleTransition(
+          scale: CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutBack,
+            reverseCurve: Curves.easeInCubic,
+          ),
+          alignment: Alignment(
+            corner.dx / MediaQuery.sizeOf(context).width * 2 - 1,
+            corner.dy / MediaQuery.sizeOf(context).height * 2 - 1,
+          ),
+          child: child,
         ),
-        alignment: Alignment(
-          corner.dx / MediaQuery.sizeOf(context).width * 2 - 1,
-          corner.dy / MediaQuery.sizeOf(context).height * 2 - 1,
-        ),
-        child: child,
       ),
     );
     picked?.onTap();
@@ -180,8 +177,6 @@ class _Menu extends StatelessWidget {
     final theme = Theme.of(context);
     return ClearGlass(
       radius: 26,
-      tint: 0.5,
-      blur: 6,
       child: IntrinsicWidth(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: Insets.sm),

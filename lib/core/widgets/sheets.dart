@@ -2,20 +2,26 @@ import 'package:material_ui/material_ui.dart';
 
 import 'floating_glass.dart';
 import 'clear_glass.dart';
+import 'soft_behind.dart';
 import '../../features/transactions/domain/not_enough_money.dart';
 import '../theme/app_theme.dart';
 import '../l10n/l10n.dart';
 
-Future<T?> showAppSheet<T>(BuildContext context, Widget child) =>
-    showModalBottomSheet<T>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.14),
+Future<T?> showAppSheet<T>(BuildContext context, Widget child) {
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final words = MaterialLocalizations.of(context);
+  return navigator.push(
+    SoftSheetRoute<T>(
       builder: (_) => _GlassSheet(child: child),
-    );
+      capturedThemes: InheritedTheme.capture(
+        from: context,
+        to: navigator.context,
+      ),
+      barrierLabel: words.scrimLabel,
+      barrierOnTapHint: words.scrimOnTapHint(words.bottomSheetLabel),
+    ),
+  );
+}
 
 /// Floats a little above the edges of the screen.
 class _GlassSheet extends StatelessWidget {
@@ -28,9 +34,6 @@ class _GlassSheet extends StatelessWidget {
     padding: const EdgeInsets.all(Insets.sm),
     child: ClearGlass(
       radius: 36,
-      // Letters behind would mix with those of the sheet, colours do not.
-      tint: 0.5,
-      blur: 9,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -207,78 +210,79 @@ Future<bool> ask(
   required String yes,
   bool isDestructive = false,
 }) async {
-  final answer = await showDialog<bool>(
-    context: context,
-    barrierColor: Colors.black.withValues(alpha: 0.14),
-    builder: (context) {
-      final theme = Theme.of(context);
-      final scheme = theme.colorScheme;
-      Widget button(String label, bool answer, Color color, Color text) =>
-          Expanded(
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(0, 50),
-                backgroundColor: color,
-                foregroundColor: text,
-              ),
-              onPressed: () => Navigator.pop(context, answer),
-              child: Text(label),
-            ),
-          );
-      return Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        insetPadding: const EdgeInsets.all(40),
-        child: ClearGlass(
-          radius: 34,
-          tint: 0.5,
-          blur: 9,
-          child: Padding(
-            padding: const EdgeInsets.all(Insets.md),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(Insets.sm),
-                  child: Text(title, style: theme.textTheme.titleLarge),
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final answer = await navigator.push(
+    SoftDialogRoute<bool>(
+      context: context,
+      themes: InheritedTheme.capture(from: context, to: navigator.context),
+      builder: (context) {
+        final theme = Theme.of(context);
+        final scheme = theme.colorScheme;
+        Widget button(String label, bool answer, Color color, Color text) =>
+            Expanded(
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 50),
+                  backgroundColor: color,
+                  foregroundColor: text,
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
-                  child: Text(
-                    message,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
+                onPressed: () => Navigator.pop(context, answer),
+                child: Text(label),
+              ),
+            );
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.all(40),
+          child: ClearGlass(
+            radius: 34,
+            child: Padding(
+              padding: const EdgeInsets.all(Insets.md),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(Insets.sm),
+                    child: Text(title, style: theme.textTheme.titleLarge),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
+                    child: Text(
+                      message,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: Insets.lg),
-                Row(
-                  spacing: Insets.sm,
-                  children: [
-                    button(
-                      'Cancel'.tr,
-                      false,
-                      scheme.onSurface.withValues(alpha: 0.08),
-                      scheme.onSurface,
-                    ),
-                    if (isDestructive)
+                  const SizedBox(height: Insets.lg),
+                  Row(
+                    spacing: Insets.sm,
+                    children: [
                       button(
-                        yes,
-                        true,
-                        scheme.error.withValues(alpha: 0.14),
-                        scheme.error,
-                      )
-                    else
-                      button(yes, true, scheme.primary, scheme.onPrimary),
-                  ],
-                ),
-              ],
+                        'Cancel'.tr,
+                        false,
+                        scheme.onSurface.withValues(alpha: 0.08),
+                        scheme.onSurface,
+                      ),
+                      if (isDestructive)
+                        button(
+                          yes,
+                          true,
+                          scheme.error.withValues(alpha: 0.14),
+                          scheme.error,
+                        )
+                      else
+                        button(yes, true, scheme.primary, scheme.onPrimary),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      );
-    },
+        );
+      },
+    ),
   );
   return answer ?? false;
 }

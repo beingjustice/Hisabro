@@ -51,7 +51,7 @@ abstract final class AppTheme {
     onSecondaryContainer: Color(0xFF17574A),
     surface: Color(0xFFF6F7F8),
     onSurface: Color(0xFF1C1E21),
-    onSurfaceVariant: Color(0xFF666B72),
+    onSurfaceVariant: Color(0xFF565B62),
     surfaceContainerLow: Color(0xFFF6F7F8),
     surfaceContainer: Colors.white,
     surfaceContainerHigh: Colors.white,
@@ -152,7 +152,7 @@ abstract final class AppTheme {
 
   /// What cards and other panes of glass are filled with.
   static Color glass(ColorScheme scheme) => scheme.surfaceContainer.withValues(
-    alpha: scheme.brightness == Brightness.light ? 0.4 : 0.45,
+    alpha: scheme.brightness == Brightness.light ? 0.26 : 0.3,
   );
 
   static ThemeData _build(ColorScheme scheme) {
@@ -185,6 +185,8 @@ abstract final class AppTheme {
     final text = L10n.isBangla ? _joined(base.textTheme) : base.textTheme;
     return base.copyWith(
       scaffoldBackgroundColor: scheme.surface,
+      // Chips draw it under their own colour, which would make them solid.
+      canvasColor: Colors.transparent,
       textTheme: text.copyWith(
         displaySmall: text.displaySmall?.copyWith(
           fontWeight: FontWeight.w600,
@@ -270,7 +272,7 @@ abstract final class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: pane,
-        selectedColor: scheme.secondaryContainer,
+        selectedColor: scheme.primary.withValues(alpha: 0.16),
         side: BorderSide.none,
         shape: capsule,
         labelStyle: text.bodyMedium?.copyWith(color: scheme.onSurface),
@@ -284,6 +286,8 @@ abstract final class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(54),
+          // Coloured glass, dense enough for the text on it.
+          backgroundColor: scheme.primary.withValues(alpha: 0.9),
           shape: GlassBorder(100, isLight: false),
           textStyle: buttonText,
         ),

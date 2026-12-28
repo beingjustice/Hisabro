@@ -17,10 +17,13 @@ void paintGlassEdge(Canvas canvas, RRect edge, {required bool isLight}) {
         colors: [for (final a in alphas) light(a)],
       ).createShader(area),
   );
-  // Two wide lines over each other look like a gradient, but need no blur.
-  line(6, isLight ? [0.34, 0.06, 0.24] : [0.05, 0.01, 0.035]);
-  line(3, isLight ? [0.40, 0.08, 0.28] : [0.07, 0.01, 0.05]);
-  line(1.2, isLight ? [1, 0.45, 0.85] : [0.36, 0.08, 0.22]);
+  // Wide lines over each other look like a gradient, but need no blur. Small
+  // glass has a thinner edge, or it would be all white.
+  final wide = (area.shortestSide * 0.09).clamp(2.5, 9.0);
+  for (final part in const [1.0, 0.8, 0.6, 0.4, 0.2]) {
+    line(wide * part, isLight ? [0.17, 0.03, 0.12] : [0.035, 0.005, 0.025]);
+  }
+  line(1.2, isLight ? [1, 0.45, 0.85] : [0.5, 0.1, 0.32]);
 }
 
 /// Gives cards, buttons and chips the edge of glass. A large [radius] makes a

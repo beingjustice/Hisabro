@@ -114,13 +114,9 @@ class _ThemeSheet extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Insets.md,
-              0,
-              Insets.md,
-              Insets.sm,
-            ),
+          Container(
+            height: 44,
+            alignment: Alignment.center,
             child: Text('Choose theme'.tr, style: theme.textTheme.titleLarge),
           ),
           for (final (mode, label, icon) in _themeOptions)
